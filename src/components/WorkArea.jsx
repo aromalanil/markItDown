@@ -5,12 +5,12 @@ import MarkdownPreview from "./MarkdownPreview";
 import placeholder from "../data/placeholder";
 
 function WorkArea() {
-  let markdown = localStorage.getItem("markdown") || placeholder;
+  const markdown = localStorage.getItem("markdown") || placeholder;
   const [markDown, setMarkDown] = useState(markdown);
   const [orientation, setOrientation] = useState("horizontal");
 
   useEffect(() => {
-    let changeOrientation = () => {
+    const changeOrientation = () => {
       setOrientation(window.innerWidth < 600 ? "vertical" : "horizontal");
     };
     changeOrientation();
