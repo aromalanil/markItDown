@@ -1,6 +1,6 @@
-//This is the default placeholder Markup for the App
+// This is the default placeholder Markup for the App
 
-const placeholder=`# Hello 👋
+const placeholder = `# Hello 👋
 
 markItDown is a markdown editor ✍ designed by [Aromal Anil](https://github.com/aromalanil)
 

@@ -1,13 +1,22 @@
-import React, { useEffect } from "react";
+import { useEffect, type ChangeEvent } from "react";
 import Switch from "@mui/material/Switch";
-import useLocalStorage from "../hooks/useLocalStorage";
-import DarkCodeToggle from "./DarkCodeToggle";
+import useLocalStorage from "../../hooks/useLocalStorage";
+import DarkCodeToggle from "../DarkCodeToggle/DarkCodeToggle";
 
-const isBoolean = (value) => typeof value === "boolean";
+const isBoolean = (value: unknown): value is boolean =>
+  typeof value === "boolean";
 
 function DarkModeToggle() {
-  const [isDarkMode, setDarkMode] = useLocalStorage("isDarkMode", false, isBoolean);
-  const [isCodeDark, setCodeDark] = useLocalStorage("codeDarkMode", false, isBoolean);
+  const [isDarkMode, setDarkMode] = useLocalStorage(
+    "isDarkMode",
+    false,
+    isBoolean
+  );
+  const [isCodeDark, setCodeDark] = useLocalStorage(
+    "codeDarkMode",
+    false,
+    isBoolean
+  );
 
   useEffect(() => {
     if (isDarkMode) {
@@ -22,7 +31,7 @@ function DarkModeToggle() {
     document.getElementById("code-stylesheet")?.setAttribute("href", styleSheet);
   }, [isCodeDark]);
 
-  const handleSwitchToggle = (e) => {
+  const handleSwitchToggle = (e: ChangeEvent<HTMLInputElement>) => {
     const newMode = e.target.checked;
     setCodeDark(newMode);
     setDarkMode(newMode);
@@ -31,7 +40,11 @@ function DarkModeToggle() {
   return (
     <>
       <h4>Dark Mode</h4>
-      <Switch checked={isDarkMode} onChange={handleSwitchToggle} />
+      <Switch
+        checked={isDarkMode}
+        onChange={handleSwitchToggle}
+        slotProps={{ input: { "aria-label": "Dark Mode" } }}
+      />
       <DarkCodeToggle isDarkMode={isCodeDark} setDarkMode={setCodeDark} />
     </>
   );
