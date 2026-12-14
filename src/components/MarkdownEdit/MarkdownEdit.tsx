@@ -124,8 +124,8 @@ function MarkdownEdit({ content, changeContent }: MarkdownEditProps) {
 const EditorTextarea = styled.textarea`
   color: var(--primary-text-color);
   border: none;
-  background-color: var(--body-color);
-  transition: background-color var(--color-transition);
+  background-color: transparent;
+  transition: color var(--color-transition);
   font-size: 1rem;
   font-weight: 400;
   margin-top: 2rem;

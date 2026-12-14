@@ -8,7 +8,7 @@ function NavBar() {
     <Navbar>
       <Title>
         <MarkDownLogo />
-        &nbsp;markItDown
+        <span>markItDown</span>
       </Title>
       <NavRight>
         <ThemeToggle />
@@ -43,11 +43,13 @@ const Navbar = styled.nav`
 
 const Title = styled.h3`
   margin: 0;
-  line-height: 30px;
+  line-height: 1.2;
   display: flex;
   align-items: center;
-  letter-spacing: 0.09rem;
-  font-size: 1.4rem;
+  gap: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-size: 1.35rem;
 `;
 
 const NavRight = styled.div`

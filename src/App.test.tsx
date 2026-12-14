@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
+import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import themeData from "./data/theme";
 
@@ -10,9 +11,18 @@ vi.mock("virtual:pwa-register", () => ({
 
 describe("App", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     localStorage.clear();
     document.body.className = "";
     document.body.removeAttribute("style");
+
+    let themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (!themeColorMeta) {
+      themeColorMeta = document.createElement("meta");
+      themeColorMeta.setAttribute("name", "theme-color");
+      document.head.appendChild(themeColorMeta);
+    }
+    themeColorMeta.setAttribute("content", "#3f51b5");
 
     if (!document.getElementById("code-stylesheet")) {
       const link = document.createElement("link");
@@ -108,11 +118,17 @@ describe("App", () => {
     expect(document.body.style.getPropertyValue("--primary-color")).toBe(
       "#9c27b0"
     );
+    expect(
+      document.querySelector('meta[name="theme-color"]')?.getAttribute("content")
+    ).toBe("#9c27b0");
 
     const darkModeSwitch = screen.getByRole("switch", { name: /^dark mode$/i });
     await user.click(darkModeSwitch);
 
     expect(document.body.classList.contains("dark")).toBe(true);
+    expect(document.body.style.getPropertyValue("--link-color")).toBe(
+      "#ce93d8"
+    );
     expect(
       document.getElementById("code-stylesheet")?.getAttribute("href")
     ).toBe("/styles/dark.css");
@@ -139,5 +155,45 @@ describe("App", () => {
       themeData[0].accentColor
     );
     expect(document.body.classList.contains("dark")).toBe(false);
+  });
+
+  it("uses accessible light-mode link color for Github theme and renders 101 Md logo", () => {
+    localStorage.setItem(
+      "theme",
+      JSON.stringify(themeData.find((t) => t.name === "Github"))
+    );
+
+    const { container } = render(<App />);
+
+    expect(document.body.style.getPropertyValue("--link-color")).toBe(
+      "#0969da"
+    );
+    const logoSvg = container.querySelector("nav svg");
+    expect(logoSvg).not.toBeNull();
+    expect(logoSvg?.textContent).toContain("101");
+    expect(logoSvg?.textContent).toContain("Md");
+  });
+
+  it("shows update prompt snackbar when a new service worker is ready", async () => {
+    const updateFn = vi.fn().mockResolvedValue(undefined);
+    let capturedCallbacks: { onNeedRefresh?: () => void } | undefined;
+    vi.mocked(registerSW).mockImplementation((opts) => {
+      capturedCallbacks = opts;
+      return updateFn;
+    });
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    act(() => {
+      capturedCallbacks?.onNeedRefresh?.();
+    });
+
+    expect(
+      await screen.findByText(/a new version of markitdown is available/i)
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /reload/i }));
+    expect(updateFn).toHaveBeenCalledWith(true);
   });
 });

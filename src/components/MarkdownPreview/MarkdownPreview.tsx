@@ -82,14 +82,15 @@ const PreviewContainer = styled(PaneContainer)`
 const HtmlContent = styled("div", {
   shouldForwardProp: (prop) => prop !== "isFullScreen",
 })<{ isFullScreen: boolean }>`
-  background-color: var(--body-color);
-  transition: background-color var(--color-transition);
+  background-color: transparent;
+  transition: color var(--color-transition);
   overflow-y: auto;
   overflow-x: auto;
   max-height: 100%;
   ${({ isFullScreen }) =>
     isFullScreen &&
     `
+    background-color: var(--body-color);
     padding: 1rem;
     margin-top: 0;
     height: 100%;
@@ -102,6 +103,9 @@ const HtmlContent = styled("div", {
 
   a {
     color: var(--link-color);
+    transition:
+      color var(--color-transition),
+      filter 150ms ease;
 
     &:hover {
       filter: brightness(1.2);
@@ -117,7 +121,9 @@ const HtmlContent = styled("div", {
   }
 
   pre {
-    transition: background-color var(--color-transition);
+    transition:
+      background-color var(--color-transition),
+      color var(--color-transition);
     line-height: 1.45;
     border-radius: 6px;
     font-size: 0.9em;
@@ -179,7 +185,9 @@ const HtmlContent = styled("div", {
   th,
   td {
     border: 0.08rem solid var(--table-border-color);
-    transition: border-color var(--color-transition);
+    transition:
+      border-color var(--color-transition),
+      color var(--color-transition);
     text-align: center;
     padding: 0.5rem 1.25rem;
   }
