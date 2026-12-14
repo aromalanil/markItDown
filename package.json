@@ -1,11 +1,11 @@
 {
   "name": "markdown-editor",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "description": "A react app to preview and edit Markdown",
   "private": true,
   "author": {
     "name": "Aromal Anil",
-    "email": "contact@aromalanil.in",
+    "email": "hi@aromalanil.in",
     "url": "https://aromalanil.in"
   },
   "dependencies": {
