@@ -1,6 +1,6 @@
 import NavBar from "./components/NavBar/NavBar";
 import WorkArea from "./components/WorkArea/WorkArea";
-import "./App.scss";
+import "./styles/global.css";
 
 function App() {
   return (
