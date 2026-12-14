@@ -1,54 +1,53 @@
 import styled from "@emotion/styled";
 
+/** Periodic-table element badge ("[101 Md]") — atomic number 101 (Mendelevium / Markdown 101). */
 function Logo() {
   return (
-    <StyledLogoSvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 419 419">
-      <g transform="translate(-375 -489)">
-        <g>
-          <LogoBackgroundGroup
-            data-name="Rectangle 1"
-            transform="translate(375 489)"
-            stroke="#fff"
-            strokeWidth="30"
-          >
-            <rect width="419" height="419" stroke="none" />
-            <rect x="15" y="15" width="389" height="389" fill="none" />
-          </LogoBackgroundGroup>
-        </g>
-        <g>
-          <text
-            transform="translate(458 786)"
-            fill="#fff"
-            fontSize="180"
-            fontFamily="ProductSans-Regular, Product Sans"
-          >
-            <tspan x="0" y="0">
-              Md
-            </tspan>
-          </text>
-          <text
-            data-name="01"
-            transform="translate(436 598)"
-            fill="#fff"
-            fontSize="60"
-            fontFamily="ProductSans-Regular, Product Sans"
-          >
-            <tspan x="0" y="0">
-              01
-            </tspan>
-          </text>
-        </g>
-      </g>
+    <StyledLogoSvg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 398 398"
+      aria-hidden="true"
+    >
+      <LogoTile
+        x="11"
+        y="11"
+        width="376"
+        height="376"
+        stroke="#fff"
+        strokeWidth="22"
+      />
+      <text
+        x="42"
+        y="92"
+        fill="#fff"
+        fontSize="50"
+        fontFamily="'DM Sans', var(--open-sans-font), sans-serif"
+      >
+        101
+      </text>
+      <text
+        x="199"
+        y="278"
+        textAnchor="middle"
+        fill="#fff"
+        fontSize="150"
+        fontFamily="'DM Sans', var(--open-sans-font), sans-serif"
+      >
+        Md
+      </text>
     </StyledLogoSvg>
   );
 }
 
 const StyledLogoSvg = styled.svg`
   height: 2.2rem;
+  width: 2.2rem;
+  flex-shrink: 0;
 `;
 
-const LogoBackgroundGroup = styled.g`
+const LogoTile = styled.rect`
   fill: var(--primary-color);
+  transition: fill var(--color-transition);
 `;
 
 export default Logo;

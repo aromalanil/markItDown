@@ -7,7 +7,7 @@ Client-side React + TypeScript Markdown editor with live preview, themes, and of
 ## Stack & Environment
 
 - **Runtime:** Node `>= 20` (`engines.node` in `package.json`).
-- **Core Stack:** React 19, strict TypeScript (`allowJs` disabled), Vite 8 (`dist/` output), `vite-plugin-pwa`, Emotion (`@emotion/react`, `@emotion/styled`), `@mui/material`, `marked`, `dompurify`, `prismjs`, Vitest (`jsdom`) + Testing Library.
+- **Core Stack:** React 19, strict TypeScript (`allowJs` disabled), Vite 8 (`dist/` output), `vite-plugin-pwa`, `react-rhino` (`v3`), Emotion (`@emotion/react`, `@emotion/styled`), `@mui/material`, `marked`, `dompurify`, `prismjs`, Vitest (`jsdom`) + Testing Library.
 - **Scope Guardrail:** Prefer minimal, focused changes; do not introduce Sass, CRA conventions, or `any` types.
 
 ## Commands
@@ -22,12 +22,11 @@ Run all checks after code changes:
 
 ## Architecture & State
 
-- **Entry & Shell:** `src/main.tsx` -> `src/App.tsx` (`NavBar` + `WorkArea`).
+- **Entry & Shell:** `src/main.tsx` -> `src/App.tsx` (`ThemeRhinoProvider` -> `AppContent` with `useThemeSync`, `NavBar`, `WorkArea`, `PwaUpdatePrompt`).
 - **Editor & Split State:** `src/components/WorkArea/WorkArea.tsx` owns `markDown` state (initialized from `localStorage` or `src/data/placeholder.ts`) and responsive split orientation (`< 600px` switches to vertical).
-- **Persistence & Validation:** `src/hooks/useLocalStorage.ts` supports validator predicates. Keep `isValidTheme` in `ThemeToggle` and `isBoolean` in `DarkModeToggle` — unvalidated/legacy `localStorage` values previously broke CSS variables (`--primary-color: undefined`).
+- **Persistence & Validation:** `src/store/themeStore.ts` defines `ThemeRhinoProvider` (`createRhinoStore`) and `isValidTheme` / `isBoolean` validators; `src/hooks/useThemeSync.ts` hydrates/syncs `"theme"`, `"isDarkMode"`, and `"codeDarkMode"` safely — unvalidated/legacy `localStorage` values previously broke CSS variables (`--primary-color: undefined`). `src/hooks/useLocalStorage.ts` remains available for validated storage hooks.
 - **Theme & Dark Mode:**
-  - `src/components/ThemeToggle/ThemeToggle.tsx` applies `src/data/theme.ts` presets by setting CSS custom properties on `document.body.style`.
-  - `src/components/DarkModeToggle/DarkModeToggle.tsx` toggles `body.dark` (`"isDarkMode"`) and swaps `<link id="code-stylesheet">` (`index.html`) between `/styles/light.css` and `/styles/dark.css` (`"codeDarkMode"`).
+  - `src/hooks/useThemeSync.ts` applies `src/data/theme.ts` presets on `document.body.style`, toggles `body.dark` (`"isDarkMode"`), swaps `<link id="code-stylesheet">` (`index.html`) between `/styles/light.css` and `/styles/dark.css` (`"codeDarkMode"`), and syncs `<meta name="theme-color">`.
 - **Markdown Pipeline:** `MarkdownPreview` parses with `marked.parse(markdown, { async: false })`, sanitizes with `DOMPurify.sanitize`, highlights code via `Prism.highlightAllUnder` + `src/utils/prism-imports.ts`, and exports blobs via `src/utils/downloadFile.ts`.
 
 ## Styling Conventions
@@ -39,8 +38,8 @@ Run all checks after code changes:
 
 ## PWA & Static Assets
 
-- `vite.config.ts` sets `manifest: false` to preserve `public/manifest.json` and precaches `public/styles/{light,dark}.css` and icons via Workbox (`dist/sw.js`).
-- `public/_redirects` configures Netlify routing; production publish directory is `dist/`.
+- `vite.config.ts` sets `manifest: false` to preserve `public/manifest.json`, uses `registerType: "prompt"` (`PwaUpdatePrompt`), runtime-caches Google Fonts, and excludes `.well-known/**` from precaching and navigation fallback.
+- `public/_redirects` and `public/_headers` configure Netlify routing/headers. Setting `TWA_PACKAGE_NAME` and `TWA_SHA256_FINGERPRINTS` (comma-separated, see `.env.sample`) emits `dist/.well-known/assetlinks.json` at build time; production publish directory is `dist/`.
 
 ## Testing
 

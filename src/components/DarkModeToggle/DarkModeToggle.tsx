@@ -1,40 +1,23 @@
-import { useEffect, type ChangeEvent } from "react";
+import type { ChangeEvent } from "react";
 import Switch from "@mui/material/Switch";
-import useLocalStorage from "../../hooks/useLocalStorage";
+import { useThemeRhinoState, writeStoredValue } from "../../store/themeStore";
 import DarkCodeToggle from "../DarkCodeToggle/DarkCodeToggle";
 
-const isBoolean = (value: unknown): value is boolean =>
-  typeof value === "boolean";
-
 function DarkModeToggle() {
-  const [isDarkMode, setDarkMode] = useLocalStorage(
-    "isDarkMode",
-    false,
-    isBoolean
-  );
-  const [isCodeDark, setCodeDark] = useLocalStorage(
-    "codeDarkMode",
-    false,
-    isBoolean
-  );
-
-  useEffect(() => {
-    if (isDarkMode) {
-      document.body.classList.add("dark");
-    } else {
-      document.body.classList.remove("dark");
-    }
-  }, [isDarkMode]);
-
-  useEffect(() => {
-    const styleSheet = `/styles/${isCodeDark ? "dark" : "light"}.css`;
-    document.getElementById("code-stylesheet")?.setAttribute("href", styleSheet);
-  }, [isCodeDark]);
+  const [isDarkMode, setDarkMode] = useThemeRhinoState("isDarkMode");
+  const [isCodeDark, setCodeDark] = useThemeRhinoState("isCodeDark");
 
   const handleSwitchToggle = (e: ChangeEvent<HTMLInputElement>) => {
-    const newMode = e.target.checked;
-    setCodeDark(newMode);
-    setDarkMode(newMode);
+    const enabled = e.target.checked;
+    writeStoredValue("codeDarkMode", enabled);
+    writeStoredValue("isDarkMode", enabled);
+    setCodeDark(enabled);
+    setDarkMode(enabled);
+  };
+
+  const handleCodeDarkToggle = (enabled: boolean) => {
+    writeStoredValue("codeDarkMode", enabled);
+    setCodeDark(enabled);
   };
 
   return (
@@ -45,7 +28,10 @@ function DarkModeToggle() {
         onChange={handleSwitchToggle}
         slotProps={{ input: { "aria-label": "Dark Mode" } }}
       />
-      <DarkCodeToggle isDarkMode={isCodeDark} setDarkMode={setCodeDark} />
+      <DarkCodeToggle
+        isDarkMode={isCodeDark}
+        setDarkMode={handleCodeDarkToggle}
+      />
     </>
   );
 }
