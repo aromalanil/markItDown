@@ -1,20 +1,26 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Split from "react-split";
-import MarkdownEdit from "./MarkdownEdit";
-import MarkdownPreview from "./MarkdownPreview";
-import placeholder from "../data/placeholder";
+import MarkdownEdit from "../MarkdownEdit/MarkdownEdit";
+import MarkdownPreview from "../MarkdownPreview/MarkdownPreview";
+import placeholder from "../../data/placeholder";
+
+type Orientation = "horizontal" | "vertical";
 
 function WorkArea() {
-  const markdown = localStorage.getItem("markdown") || placeholder;
-  const [markDown, setMarkDown] = useState(markdown);
-  const [orientation, setOrientation] = useState("horizontal");
+  const [markDown, setMarkDown] = useState<string>(
+    () => localStorage.getItem("markdown") || placeholder
+  );
+  const [orientation, setOrientation] = useState<Orientation>("horizontal");
 
   useEffect(() => {
     const changeOrientation = () => {
       setOrientation(window.innerWidth < 600 ? "vertical" : "horizontal");
     };
     changeOrientation();
-    window.onresize = changeOrientation;
+    window.addEventListener("resize", changeOrientation);
+    return () => {
+      window.removeEventListener("resize", changeOrientation);
+    };
   }, []);
 
   return (

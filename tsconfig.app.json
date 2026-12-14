@@ -14,7 +14,6 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    "allowJs": true,
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

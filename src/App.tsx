@@ -1,6 +1,5 @@
-import React from "react";
-import NavBar from "./components/NavBar";
-import WorkArea from "./components/WorkArea";
+import NavBar from "./components/NavBar/NavBar";
+import WorkArea from "./components/WorkArea/WorkArea";
 import "./App.scss";
 
 function App() {
