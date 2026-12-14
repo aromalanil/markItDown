@@ -1,11 +1,13 @@
 import React, { useEffect } from "react";
-import Switch from "@material-ui/core/Switch";
+import Switch from "@mui/material/Switch";
 import useLocalStorage from "../hooks/useLocalStorage";
 import DarkCodeToggle from "./DarkCodeToggle";
 
+const isBoolean = (value) => typeof value === "boolean";
+
 function DarkModeToggle() {
-  const [isDarkMode, setDarkMode] = useLocalStorage("isDarkMode", false);
-  const [isCodeDark, setCodeDark] = useLocalStorage("codeDarkMode", false);
+  const [isDarkMode, setDarkMode] = useLocalStorage("isDarkMode", false, isBoolean);
+  const [isCodeDark, setCodeDark] = useLocalStorage("codeDarkMode", false, isBoolean);
 
   useEffect(() => {
     if (isDarkMode) {
@@ -17,12 +19,12 @@ function DarkModeToggle() {
 
   useEffect(() => {
     const styleSheet = `/styles/${isCodeDark ? "dark" : "light"}.css`;
-    document.getElementById("code-stylesheet").setAttribute("href", styleSheet);
+    document.getElementById("code-stylesheet")?.setAttribute("href", styleSheet);
   }, [isCodeDark]);
 
   const handleSwitchToggle = (e) => {
     const newMode = e.target.checked;
-    newMode ? setCodeDark(true) : setCodeDark(false);
+    setCodeDark(newMode);
     setDarkMode(newMode);
   };
 
