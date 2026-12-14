@@ -47,6 +47,13 @@
       "type": "image/webp",
       "form_factor": "wide",
       "label": "markItDown split-pane Markdown editor and live preview"
+    },
+    {
+      "src": "preview-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "markItDown mobile tabbed Markdown editor and navigation drawer"
     }
   ],
   "shortcuts": [

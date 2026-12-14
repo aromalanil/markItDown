@@ -1,141 +1,166 @@
-import { useEffect, useState, useRef, type ChangeEvent } from "react";
+import type { ChangeEvent, RefObject } from "react";
 import styled from "@emotion/styled";
-import Snackbar from "@mui/material/Snackbar";
-import Alert from "@mui/material/Alert";
-import AlertTitle from "@mui/material/AlertTitle";
-import placeholder from "../../data/placeholder";
-import { CgSoftwareDownload as SaveIcon } from "react-icons/cg";
-import {
-  MdContentCopy as CopyIcon,
-  MdDelete as CleanIcon,
-} from "react-icons/md";
-import {
-  PaneActionButton,
-  PaneContainer,
-  PaneHeader,
-} from "../common/PaneHeader";
-import { downloadFile } from "../../utils/downloadFile";
+import { LuCopy, LuDownload, LuTrash2 } from "react-icons/lu";
+import { PaneActionButton, PaneContainer, PaneHeader } from "../common/PaneHeader";
+import { Toast } from "../common/Toast";
+
+export interface MarkdownEditActionHandlers {
+  hasContent: boolean;
+  copyToastOpen: boolean;
+  undoToastOpen: boolean;
+  handleDownloadClick: () => void;
+  handleCopyClick: () => void;
+  handleClearClick: () => void;
+  handleUndoClear: () => void;
+  handleCloseCopyToast: () => void;
+  handleCloseUndoToast: () => void;
+}
+
+interface MarkdownEditActionsProps {
+  hasContent: boolean;
+  onDownload: () => void;
+  onCopy: () => void;
+  onClear: () => void;
+  surface?: "header" | "toolbar";
+}
+
+/** Shared action buttons for the Markdown editor toolbar. */
+export function MarkdownEditActions({
+  hasContent,
+  onDownload,
+  onCopy,
+  onClear,
+  surface = "header",
+}: MarkdownEditActionsProps) {
+  return (
+    <>
+      <PaneActionButton
+        title="Copy to Clipboard"
+        onClick={onCopy}
+        icon={<LuCopy aria-hidden="true" />}
+        label={surface === "toolbar" ? "Copy" : undefined}
+        disabled={!hasContent}
+        surface={surface}
+      />
+      <PaneActionButton
+        title="Download Markdown"
+        onClick={onDownload}
+        icon={<LuDownload aria-hidden="true" />}
+        disabled={!hasContent}
+        surface={surface}
+      />
+      <PaneActionButton
+        title="Clear editor"
+        onClick={onClear}
+        icon={<LuTrash2 aria-hidden="true" />}
+        tone="danger"
+        surface={surface}
+      />
+    </>
+  );
+}
 
 interface MarkdownEditProps {
   content: string;
   changeContent: (value: string) => void;
+  editorRef: RefObject<HTMLTextAreaElement | null>;
+  hideHeader?: boolean;
+  actions: MarkdownEditActionHandlers;
 }
 
-const copyToClipBoard = async (
-  text: string,
-  textarea: HTMLTextAreaElement | null
-): Promise<void> => {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return;
-    } catch {
-      // Fall back to selection-based copy when Clipboard API is unavailable
-    }
-  }
-
-  if (!textarea) {
-    return;
-  }
-
-  textarea.select();
-  document.execCommand("copy");
-  window.getSelection()?.removeAllRanges();
-};
-
-function MarkdownEdit({ content, changeContent }: MarkdownEditProps) {
-  const [open, setOpen] = useState(false);
-  const editorRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (content === "") {
-      localStorage.setItem("markdown", placeholder);
-    } else {
-      localStorage.setItem("markdown", content);
-    }
-  }, [content]);
-
+/** Markdown editor pane with toolbar actions, clipboard toast, and undoable clear notification. */
+function MarkdownEdit({
+  content,
+  changeContent,
+  editorRef,
+  hideHeader = false,
+  actions,
+}: MarkdownEditProps) {
   const handleEditorChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    event.preventDefault();
     changeContent(event.target.value);
-  };
-
-  const handleClearClick = () => {
-    changeContent("");
-    editorRef.current?.focus();
-  };
-
-  const handleDownloadClick = () => {
-    downloadFile(content, "markdown.md", "text/plain");
-  };
-
-  const handleCopyClick = async () => {
-    await copyToClipBoard(content, editorRef.current);
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
   };
 
   return (
     <PaneContainer>
-      <PaneHeader title="Markdown">
-        <PaneActionButton
-          title="Download Markdown"
-          onClick={handleDownloadClick}
-          icon={<SaveIcon />}
-        />
-        <PaneActionButton
-          title="Copy to Clipboard"
-          onClick={handleCopyClick}
-          icon={<CopyIcon />}
-        />
-        <PaneActionButton
-          title="Clean"
-          onClick={handleClearClick}
-          icon={<CleanIcon />}
-        />
-      </PaneHeader>
+      {!hideHeader && (
+        <PaneHeader title="Markdown">
+          <MarkdownEditActions
+            hasContent={actions.hasContent}
+            onDownload={actions.handleDownloadClick}
+            onCopy={actions.handleCopyClick}
+            onClear={actions.handleClearClick}
+          />
+        </PaneHeader>
+      )}
 
       <EditorTextarea
         value={content}
         onChange={handleEditorChange}
         id="editor"
         aria-label="Markdown editor"
+        placeholder="Start writing Markdown..."
         ref={editorRef}
       />
 
-      <Snackbar open={open} autoHideDuration={2000} onClose={handleClose}>
-        <Alert
-          onClose={handleClose}
-          severity="success"
-          elevation={6}
-          variant="filled"
-        >
-          <AlertTitle>Copied</AlertTitle>
-          The markdown is copied to your clipboard
-        </Alert>
-      </Snackbar>
+      <Toast
+        open={actions.copyToastOpen}
+        message="The markdown is copied to your clipboard"
+        onClose={actions.handleCloseCopyToast}
+        autoHideDuration={2200}
+        tone="success"
+      />
+
+      <Toast
+        open={actions.undoToastOpen}
+        message="Editor cleared"
+        onClose={actions.handleCloseUndoToast}
+        autoHideDuration={5000}
+        tone="neutral"
+        actionLabel="Undo"
+        onAction={actions.handleUndoClear}
+      />
     </PaneContainer>
   );
 }
 
 const EditorTextarea = styled.textarea`
+  flex: 1;
+  min-height: 0;
   color: var(--primary-text-color);
   border: none;
   background-color: transparent;
   transition: color var(--color-transition);
   font-size: 1rem;
   font-weight: 400;
-  margin-top: 2rem;
+  line-height: 1.6;
+  padding: 1.5rem 2rem;
   font-family: var(--source-code-font);
   width: 100%;
   resize: none;
-  height: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--table-border-color) transparent;
 
   &:focus {
     outline: none;
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--table-border-color);
+    border-radius: 999px;
+  }
+
+  @media screen and (max-width: 899.95px) {
+    padding-block: 1.5rem;
+    padding-inline: max(1.5rem, calc((100% - 46rem) / 2));
+  }
+
+  @media screen and (max-width: 639.95px) {
+    padding: 1rem;
+    font-size: max(16px, 1rem);
   }
 `;
 

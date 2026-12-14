@@ -1,4 +1,4 @@
-/** Triggers a client-side file download from string content and revokes its object URL. */
+/** Triggers a client-side file download from string content and revokes its object URL safely. */
 export const downloadFile = (
   content: string,
   filename: string,
@@ -10,5 +10,5 @@ export const downloadFile = (
   link.download = filename;
   link.href = url;
   link.click();
-  setTimeout(() => window.URL.revokeObjectURL(url), 0);
+  setTimeout(() => window.URL.revokeObjectURL(url), 10_000);
 };

@@ -1,29 +1,62 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import styled from "@emotion/styled";
-import { marked } from "marked";
 import Prism from "prismjs"; // CSS for Prism is loaded via index.html / DarkModeToggle
 import "../../utils/prism-imports";
 import { FullScreen, useFullScreenHandle } from "react-full-screen";
-import { CgSoftwareDownload as SaveIcon } from "react-icons/cg";
-import { RiFullscreenFill as FullScreenIcon } from "react-icons/ri";
-import DOMPurify from "dompurify";
+import { LuDownload, LuMaximize2 } from "react-icons/lu";
 import {
   PaneActionButton,
   PaneContainer,
   PaneHeader,
 } from "../common/PaneHeader";
-import { downloadFile } from "../../utils/downloadFile";
 
-interface MarkdownPreviewProps {
-  content: string;
+interface MarkdownPreviewActionsProps {
+  onDownloadHtml: () => void;
+  onFullScreen?: () => void;
+  showFullScreen?: boolean;
+  surface?: "header" | "toolbar";
 }
 
-const getHtml = (markdown: string): string => {
-  return marked.parse(markdown, { async: false });
-};
+/** Shared action buttons for the Markdown preview toolbar. */
+export function MarkdownPreviewActions({
+  onDownloadHtml,
+  onFullScreen,
+  showFullScreen = true,
+  surface = "header",
+}: MarkdownPreviewActionsProps) {
+  return (
+    <>
+      <PaneActionButton
+        title="Download HTML"
+        onClick={onDownloadHtml}
+        icon={<LuDownload aria-hidden="true" />}
+        label={surface === "toolbar" ? "Export" : undefined}
+        surface={surface}
+      />
+      {showFullScreen && onFullScreen && (
+        <PaneActionButton
+          title="FullScreen"
+          onClick={onFullScreen}
+          icon={<LuMaximize2 aria-hidden="true" />}
+          surface={surface}
+        />
+      )}
+    </>
+  );
+}
 
-function MarkdownPreview({ content }: MarkdownPreviewProps) {
-  const html = useMemo(() => DOMPurify.sanitize(getHtml(content)), [content]);
+interface MarkdownPreviewProps {
+  html: string;
+  onDownloadHtml: () => void;
+  hideHeader?: boolean;
+}
+
+/** Live sanitized HTML preview pane with Prism syntax highlighting and fullscreen mode. */
+function MarkdownPreview({
+  html,
+  onDownloadHtml,
+  hideHeader = false,
+}: MarkdownPreviewProps) {
   const handle = useFullScreenHandle();
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -36,24 +69,16 @@ function MarkdownPreview({ content }: MarkdownPreviewProps) {
   const handleFullScreen = () =>
     handle.active ? handle.exit() : handle.enter();
 
-  const handleSaveClick = () => {
-    downloadFile(html, "export.html", "text/html");
-  };
-
   return (
     <PreviewContainer>
-      <PaneHeader title="Preview">
-        <PaneActionButton
-          title="Download HTML"
-          onClick={handleSaveClick}
-          icon={<SaveIcon />}
-        />
-        <PaneActionButton
-          title="FullScreen"
-          onClick={handleFullScreen}
-          icon={<FullScreenIcon />}
-        />
-      </PaneHeader>
+      {!hideHeader && (
+        <PaneHeader title="Preview">
+          <MarkdownPreviewActions
+            onDownloadHtml={onDownloadHtml}
+            onFullScreen={handleFullScreen}
+          />
+        </PaneHeader>
+      )}
       <FullScreen handle={handle}>
         <HtmlContent
           id="preview"
@@ -71,34 +96,59 @@ const PreviewContainer = styled(PaneContainer)`
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    max-height: 100%;
-    margin-top: 2rem;
-    overflow-y: auto;
     flex: 1;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 `;
 
 const HtmlContent = styled("div", {
   shouldForwardProp: (prop) => prop !== "isFullScreen",
 })<{ isFullScreen: boolean }>`
+  flex: 1;
+  width: 100%;
+  min-height: 0;
   background-color: transparent;
   transition: color var(--color-transition);
   overflow-y: auto;
   overflow-x: auto;
-  max-height: 100%;
+  padding: 1.5rem 2rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--table-border-color) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--table-border-color);
+    border-radius: 999px;
+  }
+
+  @media screen and (max-width: 899.95px) {
+    padding-block: 1.5rem;
+    padding-inline: max(1.5rem, calc((100% - 46rem) / 2));
+  }
+
+  @media screen and (max-width: 639.95px) {
+    padding: 1rem;
+  }
+
   ${({ isFullScreen }) =>
     isFullScreen &&
     `
     background-color: var(--body-color);
-    padding: 1rem;
-    margin-top: 0;
+    padding-block: 1.5rem;
+    padding-inline: max(1.5rem, calc((100% - 48rem) / 2));
     height: 100%;
   `}
 
   p {
     margin: 0 0 1rem;
-    line-height: 1.5;
+    line-height: 1.65;
   }
 
   a {
@@ -114,9 +164,9 @@ const HtmlContent = styled("div", {
 
   hr {
     border: none;
-    height: 0.187rem;
+    height: 0.125rem;
     margin: 1.5rem 0;
-    background-color: var(--body-accent-color);
+    background-color: var(--table-border-color);
     transition: background-color var(--color-transition);
   }
 
@@ -153,8 +203,10 @@ const HtmlContent = styled("div", {
   }
 
   blockquote {
-    border-left: 0.312em solid var(--body-accent-color);
+    border-left: 0.25rem solid var(--table-border-color);
     transition: border-color var(--color-transition);
+    color: var(--muted-text-color);
+    margin: 1rem 0;
     padding-left: 1rem;
   }
 
@@ -167,7 +219,7 @@ const HtmlContent = styled("div", {
     margin: 1.5rem 0 1rem;
     line-height: 1.33;
     padding-bottom: 0.3em;
-    border-bottom: 1px solid var(--body-accent-color);
+    border-bottom: 1px solid var(--table-border-color);
     transition: border-color var(--color-transition);
   }
 
@@ -178,18 +230,26 @@ const HtmlContent = styled("div", {
   }
 
   table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
-    margin: 1.5rem 0.5rem;
+    margin: 1.5rem 0;
   }
 
   th,
   td {
-    border: 0.08rem solid var(--table-border-color);
+    border: 1px solid var(--table-border-color);
     transition:
       border-color var(--color-transition),
       color var(--color-transition);
-    text-align: center;
     padding: 0.5rem 1.25rem;
+  }
+
+  th:not([align]),
+  td:not([align]) {
+    text-align: left;
   }
 
   tr:nth-of-type(even) {
@@ -198,9 +258,10 @@ const HtmlContent = styled("div", {
   }
 
   th {
-    background-color: var(--primary-color);
+    background-color: var(--body-accent-color);
     transition: background-color var(--color-transition);
-    color: white;
+    color: var(--primary-text-color);
+    font-weight: 600;
   }
 
   summary:focus {

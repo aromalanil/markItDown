@@ -1,9 +1,15 @@
 import type { ChangeEvent } from "react";
-import Switch from "@mui/material/Switch";
+import styled from "@emotion/styled";
 import { useThemeRhinoState, writeStoredValue } from "../../store/themeStore";
+import { ToggleSwitch } from "../common/ToggleSwitch";
 import DarkCodeToggle from "../DarkCodeToggle/DarkCodeToggle";
 
-function DarkModeToggle() {
+interface DarkModeToggleProps {
+  showHints?: boolean;
+}
+
+/** Theme appearance switches shared between desktop selector and navigation drawer. */
+function DarkModeToggle({ showHints = false }: DarkModeToggleProps) {
   const [isDarkMode, setDarkMode] = useThemeRhinoState("isDarkMode");
   const [isCodeDark, setCodeDark] = useThemeRhinoState("isCodeDark");
 
@@ -21,19 +27,41 @@ function DarkModeToggle() {
   };
 
   return (
-    <>
-      <h4>Dark Mode</h4>
-      <Switch
-        checked={isDarkMode}
-        onChange={handleSwitchToggle}
-        slotProps={{ input: { "aria-label": "Dark Mode" } }}
-      />
+    <ToggleStack>
+      <SettingRow>
+        <SettingLabel>Dark Mode</SettingLabel>
+        <ToggleSwitch
+          checked={isDarkMode}
+          onChange={handleSwitchToggle}
+          ariaLabel="Dark Mode"
+        />
+      </SettingRow>
       <DarkCodeToggle
         isDarkMode={isCodeDark}
         setDarkMode={handleCodeDarkToggle}
+        showHint={showHints}
       />
-    </>
+    </ToggleStack>
   );
 }
+
+const ToggleStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+`;
+
+const SettingRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  gap: 0.75rem;
+`;
+
+const SettingLabel = styled.span`
+  font-size: 0.9375rem;
+  font-weight: 500;
+`;
 
 export default DarkModeToggle;

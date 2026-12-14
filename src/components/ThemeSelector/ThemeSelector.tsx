@@ -5,28 +5,17 @@ import {
   type SetStateAction,
 } from "react";
 import styled from "@emotion/styled";
-import themeData, { type Theme } from "../../data/theme";
-import tickIcon from "../../icons/tick.svg";
 import DarkModeToggle from "../DarkModeToggle/DarkModeToggle";
+import ThemeSwatches from "./ThemeSwatches";
 
 interface ThemeSelectorProps {
   isVisible: boolean;
   setVisible: Dispatch<SetStateAction<boolean>>;
-  activeTheme: Theme;
-  setActiveTheme: (theme: Theme) => void;
 }
 
-function ThemeSelector({
-  isVisible,
-  setVisible,
-  activeTheme,
-  setActiveTheme,
-}: ThemeSelectorProps) {
+/** Desktop theme & appearance dropdown popover. */
+function ThemeSelector({ isVisible, setVisible }: ThemeSelectorProps) {
   const themeSelectorRef = useRef<HTMLDivElement>(null);
-
-  const handleThemeButtonClick = (theme: Theme) => {
-    setActiveTheme(theme);
-  };
 
   useEffect(() => {
     if (!isVisible) {
@@ -45,34 +34,26 @@ function ThemeSelector({
       }
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setVisible(false);
+      }
+    };
+
     document.addEventListener("click", hideDropDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("click", hideDropDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isVisible, setVisible]);
 
-  const themeButtons = themeData.map((theme) => {
-    const isSelected = theme.name === activeTheme.name;
-    return (
-      <SwatchButton
-        type="button"
-        onClick={() => handleThemeButtonClick(theme)}
-        swatchColor={theme.primaryColor}
-        key={theme.name}
-        aria-label={`Select ${theme.name} theme`}
-        aria-pressed={isSelected}
-      >
-        {isSelected && (
-          <img src={tickIcon} alt={`theme-${theme.name.toLowerCase()}`} />
-        )}
-      </SwatchButton>
-    );
-  });
-
   return (
     <DropdownWrapper ref={themeSelectorRef} isVisible={isVisible}>
-      <h3>Change Theme</h3>
-      <ThemeGrid>{themeButtons}</ThemeGrid>
+      <SelectorHeading>Change Theme</SelectorHeading>
+      <SwatchesSection>
+        <ThemeSwatches />
+      </SwatchesSection>
       <DarkModeToggle />
     </DropdownWrapper>
   );
@@ -83,58 +64,32 @@ const DropdownWrapper = styled("div", {
 })<{ isVisible: boolean }>`
   display: ${({ isVisible }) => (isVisible ? "block" : "none")};
   position: absolute;
-  right: -2.5rem;
-  top: 2.2rem;
-  width: 15.625rem;
-  background-color: var(--primary-color);
+  right: 0;
+  top: calc(100% + 0.5rem);
+  width: 16.5rem;
+  background-color: var(--body-color);
+  color: var(--primary-text-color);
   transition:
     background-color var(--color-transition),
-    border var(--color-transition);
-  border: 0.1rem solid var(--accent-color);
-  padding: 1rem 1.5rem 1.5rem;
-  border-radius: 0.6rem;
+    color var(--color-transition),
+    border-color var(--color-transition);
+  border: 1px solid var(--table-border-color);
+  padding: 1rem 1.25rem 1.15rem;
+  border-radius: 8px;
   z-index: 999;
-  box-shadow: 0px 0px 14px 5px rgba(0, 0, 0, 0.17);
-
-  h3 {
-    margin: 0.5rem 0 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 0.1rem solid var(--accent-color);
-  }
-
-  h4 {
-    margin-bottom: 0;
-  }
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 `;
 
-const ThemeGrid = styled.div`
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  flex-wrap: wrap;
+const SelectorHeading = styled.h3`
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--body-accent-color);
 `;
 
-const SwatchButton = styled("button", {
-  shouldForwardProp: (prop) => prop !== "swatchColor",
-})<{ swatchColor: string }>`
-  background-color: ${({ swatchColor }) => swatchColor};
-  cursor: pointer;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  border: 0.15rem solid white;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  img {
-    width: 50%;
-  }
-
-  &:hover {
-    filter: brightness(1.1);
-  }
+const SwatchesSection = styled.div`
+  margin-bottom: 0.75rem;
 `;
 
 export default ThemeSelector;

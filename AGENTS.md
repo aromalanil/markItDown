@@ -7,7 +7,7 @@ Client-side React + TypeScript Markdown editor with live preview, themes, and of
 ## Stack & Environment
 
 - **Runtime:** Node `>= 20` (`engines.node` in `package.json`).
-- **Core Stack:** React 19, strict TypeScript (`allowJs` disabled), Vite 8 (`dist/` output), `vite-plugin-pwa`, `react-rhino` (`v3`), Emotion (`@emotion/react`, `@emotion/styled`), `@mui/material`, `marked`, `dompurify`, `prismjs`, Vitest (`jsdom`) + Testing Library.
+- **Core Stack:** React 19, strict TypeScript (`allowJs` disabled), Vite 8 (`dist/` output), `vite-plugin-pwa`, `react-rhino` (`v3`), Emotion (`@emotion/react`, `@emotion/styled`), `@mui/material` (`Drawer`), `react-icons/lu`, `marked`, `dompurify`, `prismjs`, Vitest (`jsdom`) + Testing Library.
 - **Scope Guardrail:** Prefer minimal, focused changes; do not introduce Sass, CRA conventions, or `any` types.
 
 ## Commands
@@ -23,15 +23,15 @@ Run all checks after code changes:
 ## Architecture & State
 
 - **Entry & Shell:** `src/main.tsx` -> `src/App.tsx` (`ThemeRhinoProvider` -> `AppContent` with `useThemeSync`, `NavBar`, `WorkArea`, `PwaUpdatePrompt`).
-- **Editor & Split State:** `src/components/WorkArea/WorkArea.tsx` owns `markDown` state (initialized from `localStorage` or `src/data/placeholder.ts`) and responsive split orientation (`< 600px` switches to vertical).
+- **Editor & Responsive Layout:** `src/components/WorkArea/WorkArea.tsx` owns `markDown` state (safely synced to `"markdown"` in `localStorage` via `src/utils/markdown.ts`) and switches via `useIsMobile` (`< 900px`) between a desktop `react-split` view and a compact `Markdown`/`Preview` tabbed view with a swipeable MUI `Drawer` (`MobileDrawer` in `NavBar`). Custom `ToggleSwitch` and `Toast` components handle switches and feedback banners.
 - **Persistence & Validation:** `src/store/themeStore.ts` defines `ThemeRhinoProvider` (`createRhinoStore`) and `isValidTheme` / `isBoolean` validators; `src/hooks/useThemeSync.ts` hydrates/syncs `"theme"`, `"isDarkMode"`, and `"codeDarkMode"` safely — unvalidated/legacy `localStorage` values previously broke CSS variables (`--primary-color: undefined`). `src/hooks/useLocalStorage.ts` remains available for validated storage hooks.
 - **Theme & Dark Mode:**
   - `src/hooks/useThemeSync.ts` applies `src/data/theme.ts` presets on `document.body.style`, toggles `body.dark` (`"isDarkMode"`), swaps `<link id="code-stylesheet">` (`index.html`) between `/styles/light.css` and `/styles/dark.css` (`"codeDarkMode"`), and syncs `<meta name="theme-color">`.
-- **Markdown Pipeline:** `MarkdownPreview` parses with `marked.parse(markdown, { async: false })`, sanitizes with `DOMPurify.sanitize`, highlights code via `Prism.highlightAllUnder` + `src/utils/prism-imports.ts`, and exports blobs via `src/utils/downloadFile.ts`.
+- **Markdown Pipeline:** `src/utils/markdown.ts` parses with `marked.parse(markdown, { async: false })`, sanitizes with `DOMPurify.sanitize` (enforcing `target="_blank" rel="noopener noreferrer"` on `http(s):` links), highlights code via `Prism.highlightAllUnder` + `src/utils/prism-imports.ts`, wraps standalone HTML exports, and exports blobs via `src/utils/downloadFile.ts`.
 
 ## Styling Conventions
 
-- **Global CSS (`src/styles/global.css`):** CSS reset, `body` CSS custom properties (`--primary-color`, `--accent-color`, `--link-color`, etc.), `.dark` overrides, `.gutter`, and global `@media` base font sizing.
+- **Global CSS (`src/styles/global.css`):** CSS reset, `body` CSS custom properties (`--primary-color`, `--accent-color`, `--link-color`, etc.), `.dark` overrides, and `.gutter`.
 - **Component CSS:** Use `@emotion/styled` **colocated at the bottom of each component `.tsx` file**. Do not re-add `.scss` or separate `*.styles.ts` files.
 - **Shared Primitives:** Wrap shared styled primitives in exported React components (see `PaneContainer` in `src/components/common/PaneHeader.tsx`) to satisfy `eslint-plugin-react-refresh`.
 - **Emotion Props:** Filter custom style-only props with `shouldForwardProp` so they do not leak to DOM elements.

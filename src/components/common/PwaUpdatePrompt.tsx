@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { registerSW } from "virtual:pwa-register";
-import Snackbar from "@mui/material/Snackbar";
-import Alert from "@mui/material/Alert";
-import Button from "@mui/material/Button";
+import { Toast } from "./Toast";
 
 /** Prompts the user to reload when a new service worker version is ready. */
 export function PwaUpdatePrompt() {
@@ -31,23 +29,14 @@ export function PwaUpdatePrompt() {
   };
 
   return (
-    <Snackbar
+    <Toast
       open={needRefresh}
+      message="A new version of markItDown is available."
       onClose={handleClose}
-      anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-    >
-      <Alert
-        severity="info"
-        variant="filled"
-        onClose={handleClose}
-        action={
-          <Button color="inherit" size="small" onClick={handleReload}>
-            Reload
-          </Button>
-        }
-      >
-        A new version of markItDown is available.
-      </Alert>
-    </Snackbar>
+      autoHideDuration={0}
+      tone="info"
+      actionLabel="Reload"
+      onAction={handleReload}
+    />
   );
 }
