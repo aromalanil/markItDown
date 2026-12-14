@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import styled from "@emotion/styled";
 import ThemeSelector from "../ThemeSelector/ThemeSelector";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import themeData, { type Theme } from "../../data/theme";
@@ -46,25 +47,47 @@ function ThemeToggle() {
   };
 
   return (
-    <div className="theme-toggle">
-      <button
+    <ThemeToggleWrapper>
+      <ThemeIconButton
         type="button"
-        className="theme-icon"
         onClick={handleToggleClick}
         aria-label="Change theme"
         aria-expanded={dropDownVisible}
-        style={{ background: "transparent", border: "none", padding: 0 }}
       >
         <img src={themeIcon} alt="" />
-      </button>
+      </ThemeIconButton>
       <ThemeSelector
         isVisible={dropDownVisible}
         setVisible={setDropDownVisible}
         activeTheme={activeTheme}
         setActiveTheme={setActiveTheme}
       />
-    </div>
+    </ThemeToggleWrapper>
   );
 }
+
+const ThemeToggleWrapper = styled.div`
+  position: relative;
+`;
+
+const ThemeIconButton = styled.button`
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 1rem;
+  cursor: pointer;
+
+  img {
+    width: 1.9rem;
+    transition: filter 100ms linear;
+
+    &:hover {
+      filter: brightness(0.9);
+    }
+  }
+`;
 
 export default ThemeToggle;

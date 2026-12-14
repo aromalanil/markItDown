@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, type ChangeEvent } from "react";
+import styled from "@emotion/styled";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
@@ -8,7 +9,11 @@ import {
   MdContentCopy as CopyIcon,
   MdDelete as CleanIcon,
 } from "react-icons/md";
-import { PaneActionButton, PaneHeader } from "../common/PaneHeader";
+import {
+  PaneActionButton,
+  PaneContainer,
+  PaneHeader,
+} from "../common/PaneHeader";
 import { downloadFile } from "../../utils/downloadFile";
 
 interface MarkdownEditProps {
@@ -74,7 +79,7 @@ function MarkdownEdit({ content, changeContent }: MarkdownEditProps) {
   };
 
   return (
-    <div className="markdown-edit scroll">
+    <PaneContainer>
       <PaneHeader title="Markdown">
         <PaneActionButton
           title="Download Markdown"
@@ -93,8 +98,7 @@ function MarkdownEdit({ content, changeContent }: MarkdownEditProps) {
         />
       </PaneHeader>
 
-      <textarea
-        className="editable"
+      <EditorTextarea
         value={content}
         onChange={handleEditorChange}
         id="editor"
@@ -113,8 +117,26 @@ function MarkdownEdit({ content, changeContent }: MarkdownEditProps) {
           The markdown is copied to your clipboard
         </Alert>
       </Snackbar>
-    </div>
+    </PaneContainer>
   );
 }
+
+const EditorTextarea = styled.textarea`
+  color: var(--primary-text-color);
+  border: none;
+  background-color: var(--body-color);
+  transition: background-color var(--color-transition);
+  font-size: 1rem;
+  font-weight: 400;
+  margin-top: 2rem;
+  font-family: var(--source-code-font);
+  width: 100%;
+  resize: none;
+  height: 100%;
+
+  &:focus {
+    outline: none;
+  }
+`;
 
 export default MarkdownEdit;

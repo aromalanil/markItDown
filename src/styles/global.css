@@ -1,0 +1,51 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  --primary-color: #339989;
+  --accent-color: #7de2d1;
+  --nav-section-text-color: #2b2c28;
+  --body-color: #fff;
+  --nav-item-color: #fff;
+  --body-accent-color: #e1e4e8;
+  --alternate-table-color: #eaecef;
+  --primary-text-color: #24292e;
+  --link-color: var(--primary-color);
+  --table-border-color: #ddd;
+  --source-code-font: "Source Code Pro", monospace;
+  --open-sans-font: "Open Sans", sans-serif;
+  --color-transition: 0.3s ease-out;
+  background-color: var(--body-color);
+  transition: background-color var(--color-transition);
+  margin: 0;
+  color: var(--primary-text-color);
+  font-family: var(--open-sans-font);
+}
+
+.dark {
+  --body-color: #1a1a1d;
+  --body-accent-color: #202124;
+  --primary-text-color: #c0c0c0;
+  --table-border-color: #3b3b3b;
+  --alternate-table-color: #2b2c2f;
+}
+
+.gutter {
+  height: 100% !important;
+  width: 10px !important;
+  cursor: col-resize;
+  background-color: #444857;
+}
+
+@media screen and (max-width: 600px) {
+  html {
+    font-size: 14px;
+  }
+
+  .gutter {
+    height: 10px !important;
+    width: 100% !important;
+    cursor: row-resize;
+  }
+}

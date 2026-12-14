@@ -1,28 +1,74 @@
+import styled from "@emotion/styled";
 import MarkDownLogo from "../Logo/Logo";
 import GitHub from "../../icons/github.svg";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
 
 function NavBar() {
   return (
-    <nav className="navbar">
-      <h3 className="title">
+    <Navbar>
+      <Title>
         <MarkDownLogo />
         &nbsp;markItDown
-      </h3>
-      <div className="nav-right">
+      </Title>
+      <NavRight>
         <ThemeToggle />
-        <a
+        <GitHubLink
           href="https://github.com/aromalanil/markItDown"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="GitHub repository"
-          style={{ display: "inline-flex", alignItems: "center" }}
         >
-          <img className="github" src={GitHub} alt="" />
-        </a>
-      </div>
-    </nav>
+          <GitHubIcon src={GitHub} alt="" />
+        </GitHubLink>
+      </NavRight>
+    </Navbar>
   );
 }
+
+const Navbar = styled.nav`
+  margin: 0;
+  background-color: var(--primary-color);
+  transition: background-color var(--color-transition);
+  color: var(--nav-item-color);
+  height: 3.75rem;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  * {
+    user-select: none;
+  }
+`;
+
+const Title = styled.h3`
+  margin: 0;
+  line-height: 30px;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.09rem;
+  font-size: 1.4rem;
+`;
+
+const NavRight = styled.div`
+  height: 100%;
+  display: flex;
+  align-items: center;
+`;
+
+const GitHubLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+`;
+
+const GitHubIcon = styled.img`
+  cursor: pointer;
+  height: 1.9rem;
+  transition: filter 100ms linear;
+
+  &:hover {
+    filter: brightness(0.9);
+  }
+`;
 
 export default NavBar;
