@@ -38,9 +38,10 @@ markItDown is a markdown editor ✍ designed by [Aromal Anil](https://github.com
 
 ## 🛸 Technologies Used
 
-*  React.js
-*  SCSS
-*  Javascript
+*  React
+*  TypeScript
+*  Emotion
+*  Vite
 
 `;
 

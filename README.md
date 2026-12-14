@@ -2,7 +2,7 @@
 <div align="center">
 <img src="https://raw.githubusercontent.com/aromalanil/markItDown/master/art/github_preview.webp" />
 <h1>✍🏻 markItDown</h1>
-<p>React Webapp to edit and preview markdown<p/><br/>
+<p>React &amp; TypeScript web app to edit and preview Markdown</p><br/>
 <a href="https://github.com/aromalanil/markItDown/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/aromalanil/markItDown?style=for-the-badge"></a>&nbsp;&nbsp;
 <a href="https://github.com/aromalanil/markItDown/blob/master/LICENSE"><img alt="GitHub license" src="https://img.shields.io/github/license/aromalanil/markItDown?style=for-the-badge"></a>&nbsp;&nbsp;
 <a href="https://github.com/aromalanil/markItDown/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/aromalanil/markItDown?style=for-the-badge"></a>&nbsp;&nbsp;
@@ -16,11 +16,11 @@
 
 * Live Preview
 * Copy to clipboard
-* Save as HTML
-* Multiple theme support
+* Export as Markdown or HTML
+* Multiple theme & dark mode support
 * Works offline (PWA)
 * One-tap clear button
-* Adjustable window size
+* Adjustable split panes
 
 <br/>
 
@@ -28,7 +28,7 @@
 
 ### Requirements 🍫
 
-- Node.js
+- Node.js (>= 20)
 - npm
 - Git (optional)
 
@@ -42,7 +42,7 @@ Clone the repo and install the dependencies.
 
 ```bash
 git clone https://github.com/aromalanil/markItDown.git
-cd Markdown-Editor
+cd markItDown
 ```
 
 ```bash
@@ -56,29 +56,27 @@ npm install
 Execute the following command to run the app in the development mode.
 
 
-```
-npm start
+```bash
+npm run dev
 ```
 
 
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-The page will reload if you make edits. You will also see any lint errors in the console.
+Open [http://localhost:5173](http://localhost:5173) to view it in the browser.
+The page will reload if you make edits.
 
 <br/>
 
 ### Generate a Build 📦
 
-```
+```bash
 npm run build
 ```
 
-Builds the app for production to the `build` folder.<br />
+Builds the app for production to the `dist` folder.<br />
 
-It correctly bundles React in production mode and optimizes the build for the best performance.
+It bundles React in production mode, runs TypeScript checks, and generates the PWA service worker.<br />
 
-The build is minified and the filenames include the hashes.<br />
-
-Now the app is ready to be deployed!
+Preview the production build locally with `npm run preview`, or run `npm test`, `npm run lint`, and `npm run typecheck` to verify changes.
 
 <br/>
 
