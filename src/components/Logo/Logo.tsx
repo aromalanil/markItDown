@@ -40,9 +40,14 @@ function Logo() {
 }
 
 const StyledLogoSvg = styled.svg`
-  height: 2.2rem;
-  width: 2.2rem;
+  height: 2.125rem;
+  width: 2.125rem;
   flex-shrink: 0;
+
+  @media screen and (max-width: 639.95px) {
+    height: 1.875rem;
+    width: 1.875rem;
+  }
 `;
 
 const LogoTile = styled.rect`

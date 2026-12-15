@@ -1,23 +1,11 @@
 import { useState } from "react";
 import styled from "@emotion/styled";
+import { LuPalette } from "react-icons/lu";
 import ThemeSelector from "../ThemeSelector/ThemeSelector";
-import {
-  resolveThemePreset,
-  useThemeRhinoState,
-  writeStoredValue,
-} from "../../store/themeStore";
-import type { Theme } from "../../data/theme";
-import themeIcon from "../../icons/theme_icon.svg";
 
+/** Desktop navbar palette button toggling the ThemeSelector popover. */
 function ThemeToggle() {
-  const [activeTheme, setActiveTheme] = useThemeRhinoState("activeTheme");
   const [dropDownVisible, setDropDownVisible] = useState(false);
-
-  const handleSelectTheme = (theme: Theme) => {
-    const resolved = resolveThemePreset(theme);
-    writeStoredValue("theme", resolved);
-    setActiveTheme(resolved);
-  };
 
   const handleToggleClick = () => {
     setDropDownVisible((currentState) => !currentState);
@@ -30,14 +18,13 @@ function ThemeToggle() {
         onClick={handleToggleClick}
         aria-label="Change theme"
         aria-expanded={dropDownVisible}
+        title="Change theme"
       >
-        <img src={themeIcon} alt="" />
+        <LuPalette aria-hidden="true" />
       </ThemeIconButton>
       <ThemeSelector
         isVisible={dropDownVisible}
         setVisible={setDropDownVisible}
-        activeTheme={activeTheme}
-        setActiveTheme={handleSelectTheme}
       />
     </ThemeToggleWrapper>
   );
@@ -48,22 +35,30 @@ const ThemeToggleWrapper = styled.div`
 `;
 
 const ThemeIconButton = styled.button`
-  background: transparent;
-  border: none;
-  padding: 0;
-  display: flex;
+  background-color: var(--body-color);
+  color: var(--muted-text-color);
+  border: 1px solid var(--table-border-color);
+  border-radius: 6px;
+  width: 2.125rem;
+  height: 2.125rem;
+  font-size: 1.05rem;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  margin: 0 1rem;
   cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background-color var(--color-transition);
 
-  img {
-    width: 1.9rem;
-    transition: filter 100ms linear;
+  &:hover {
+    color: var(--primary-text-color);
+    border-color: var(--muted-text-color);
+  }
 
-    &:hover {
-      filter: brightness(0.9);
-    }
+  &:focus-visible {
+    outline: 2px solid var(--link-color);
+    outline-offset: 2px;
   }
 `;
 
