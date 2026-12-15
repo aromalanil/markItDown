@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -35,6 +36,7 @@ import { FileTreeRow } from "./FileTreeRow";
 
 interface SidebarContentProps {
   showDrawerHeader?: boolean;
+  stableViewportHeight?: number | null;
   onRequestClose?: () => void;
 }
 
@@ -46,6 +48,7 @@ const THEME_DISPLAY_NAMES: Record<string, string> = {
 /** Unified Explorer tree, file import, theme appearance controls, and GitHub link. */
 export function SidebarContent({
   showDrawerHeader = false,
+  stableViewportHeight = null,
   onRequestClose,
 }: SidebarContentProps) {
   const [workspace, setWorkspace] = useWorkspaceRhinoState("workspace");
@@ -54,9 +57,59 @@ export function SidebarContent({
   const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null);
   const [undoDeleteOpen, setUndoDeleteOpen] = useState(false);
   const [deletedLabel, setDeletedLabel] = useState("");
+  const [measuredBodyHeight, setMeasuredBodyHeight] = useState<number | null>(
+    null
+  );
   const deletedSnapshotRef = useRef<WorkspaceState | null>(null);
   const draggedNodeIdRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (stableViewportHeight == null || typeof window === "undefined") {
+      return;
+    }
+
+    const measure = () => {
+      const surface = surfaceRef.current;
+      if (!surface) {
+        return;
+      }
+      const headerHeight = headerRef.current?.offsetHeight ?? 0;
+      const isKeyboardShrunk =
+        window.innerHeight < stableViewportHeight - 10;
+
+      if (!isKeyboardShrunk && surface.clientHeight > 0) {
+        setMeasuredBodyHeight(Math.max(0, surface.clientHeight - headerHeight));
+      } else if (isKeyboardShrunk) {
+        setMeasuredBodyHeight(
+          (prev) => prev ?? Math.max(0, stableViewportHeight - headerHeight)
+        );
+      }
+    };
+
+    const frameId = window.requestAnimationFrame(measure);
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => {
+        window.cancelAnimationFrame(frameId);
+        window.removeEventListener("resize", measure);
+      };
+    }
+
+    const observer = new ResizeObserver(measure);
+    if (surfaceRef.current) {
+      observer.observe(surfaceRef.current);
+    }
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      observer.disconnect();
+    };
+  }, [stableViewportHeight]);
+
+  const bodyMinHeight =
+    stableViewportHeight != null ? measuredBodyHeight : null;
 
   const displayThemeName =
     THEME_DISPLAY_NAMES[activeTheme.name] ?? activeTheme.name;
@@ -169,9 +222,9 @@ export function SidebarContent({
   };
 
   return (
-    <SidebarSurface>
+    <SidebarSurface ref={surfaceRef}>
       {showDrawerHeader && (
-        <DrawerHeader>
+        <DrawerHeader ref={headerRef}>
           <DrawerBrand>
             <MarkDownLogo />
             <DrawerBrandTitle>markItDown</DrawerBrandTitle>
@@ -186,7 +239,8 @@ export function SidebarContent({
         </DrawerHeader>
       )}
 
-      <ExplorerSection aria-label="Workspace files">
+      <SidebarBody minHeight={bodyMinHeight} data-testid="sidebar-body">
+        <ExplorerSection aria-label="Workspace files">
         <ExplorerHeader>
           <SectionLabel>Files</SectionLabel>
           <ExplorerToolbar>
@@ -281,6 +335,7 @@ export function SidebarContent({
           <LuExternalLink aria-hidden="true" />
         </SidebarExternalLink>
       </SidebarFooter>
+      </SidebarBody>
 
       <Toast
         open={undoDeleteOpen}
@@ -298,8 +353,13 @@ export function SidebarContent({
 const SidebarSurface = styled.div`
   display: flex;
   flex-direction: column;
+  flex: 1;
   height: 100%;
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--table-border-color) transparent;
   background-color: var(--body-accent-color);
   color: var(--primary-text-color);
   transition:
@@ -308,6 +368,9 @@ const SidebarSurface = styled.div`
 `;
 
 const DrawerHeader = styled.div`
+  position: sticky;
+  top: 0;
+  z-index: 2;
   height: 3.75rem;
   flex-shrink: 0;
   border-top: 3px solid var(--primary-color);
@@ -362,9 +425,20 @@ const DrawerCloseButton = styled.button`
   }
 `;
 
+const SidebarBody = styled("div", {
+  shouldForwardProp: (prop) => prop !== "minHeight",
+})<{ minHeight: number | null }>`
+  flex: 1 0 0%;
+  min-height: ${({ minHeight }) =>
+    minHeight !== null && minHeight > 0 ? `${minHeight}px` : "0"};
+  display: flex;
+  flex-direction: column;
+`;
+
 const ExplorerSection = styled.section`
-  flex: 1;
-  min-height: 0;
+  flex: 1 1 0%;
+  min-height: 10.5rem;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 `;

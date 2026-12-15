@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Drawer from "@mui/material/Drawer";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { useStableViewportHeight } from "../../hooks/useStableViewportHeight";
 import {
   resolveSidebarOpen,
   useWorkspaceRhinoState,
@@ -10,6 +11,7 @@ import { SidebarContent } from "./SidebarContent";
 /** Unified workspace sidebar: slide-over drawer below 900px, collapsible docked rail on desktop. */
 function Sidebar() {
   const isCompact = useIsMobile();
+  const stableViewportHeight = useStableViewportHeight(isCompact);
   const [sidebarOpen, setSidebarOpen] = useWorkspaceRhinoState("sidebarOpen");
   const effectiveOpen = resolveSidebarOpen(sidebarOpen, isCompact);
 
@@ -35,6 +37,7 @@ function Sidebar() {
       >
         <SidebarContent
           showDrawerHeader={true}
+          stableViewportHeight={stableViewportHeight}
           onRequestClose={() => setSidebarOpen(false)}
         />
       </Drawer>

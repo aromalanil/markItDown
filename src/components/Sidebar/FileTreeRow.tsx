@@ -57,6 +57,13 @@ function RenameRowForm({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const scrollInputIntoView = () => {
+      const input = inputRef.current;
+      if (input && document.activeElement === input) {
+        input.scrollIntoView?.({ block: "nearest" });
+      }
+    };
+
     const timer = window.setTimeout(() => {
       const input = inputRef.current;
       if (!input) {
@@ -65,8 +72,18 @@ function RenameRowForm({
       input.focus();
       const dotIndex = kind === "file" ? initialName.lastIndexOf(".") : -1;
       input.setSelectionRange(0, dotIndex > 0 ? dotIndex : initialName.length);
+      scrollInputIntoView();
     }, 0);
-    return () => window.clearTimeout(timer);
+
+    window.addEventListener("resize", scrollInputIntoView);
+    const visualViewport = window.visualViewport;
+    visualViewport?.addEventListener("resize", scrollInputIntoView);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", scrollInputIntoView);
+      visualViewport?.removeEventListener("resize", scrollInputIntoView);
+    };
   }, [initialName, kind]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

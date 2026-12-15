@@ -417,4 +417,64 @@ describe("App", () => {
       "#9c27b0"
     );
   });
+
+  it("keeps sidebar explorer full-height with theme footer anchored below keyboard on viewport shrink", async () => {
+    mockViewport(true);
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      writable: true,
+      configurable: true,
+      value: 780,
+    });
+    const scrollIntoViewMock = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+      configurable: true,
+      writable: true,
+      value: scrollIntoViewMock,
+    });
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(
+      screen.getByRole("button", { name: /toggle workspace sidebar/i })
+    );
+
+    const explorerSection = await screen.findByRole("region", {
+      name: /workspace files/i,
+    });
+    const explorerStyles = window.getComputedStyle(explorerSection);
+    expect(explorerStyles.minHeight).toBe("10.5rem");
+    expect(explorerStyles.overflow).toBe("hidden");
+
+    await user.click(
+      screen.getByRole("button", { name: /new markdown file/i })
+    );
+
+    const renameInput = await screen.findByRole("textbox", {
+      name: /rename untitled\.md/i,
+    });
+    await waitFor(() => {
+      expect(renameInput).toHaveFocus();
+      expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: "nearest" });
+    });
+
+    scrollIntoViewMock.mockClear();
+    Object.defineProperty(window, "innerHeight", {
+      writable: true,
+      configurable: true,
+      value: 380,
+    });
+    fireEvent(window, new Event("resize"));
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: "nearest" });
+
+    const sidebarBody = screen.getByTestId("sidebar-body");
+    await waitFor(() => {
+      expect(window.getComputedStyle(sidebarBody).minHeight).toBe("780px");
+    });
+  });
 });
