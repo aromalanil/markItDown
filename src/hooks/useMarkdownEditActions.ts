@@ -1,8 +1,10 @@
 import { useRef, useState, type RefObject } from "react";
 import { downloadFile } from "../utils/downloadFile";
+import { getExportFileBaseName } from "../utils/workspace";
 
 interface UseMarkdownEditActionsParams {
   content: string;
+  fileName: string;
   changeContent: (value: string) => void;
   editorRef: RefObject<HTMLTextAreaElement | null>;
 }
@@ -33,6 +35,7 @@ const copyToClipBoard = async (
 /** Manages Markdown editor toolbar actions (copy, download, clear + undo) and toast feedback state. */
 export function useMarkdownEditActions({
   content,
+  fileName,
   changeContent,
   editorRef,
 }: UseMarkdownEditActionsParams) {
@@ -46,7 +49,8 @@ export function useMarkdownEditActions({
     if (!hasContent) {
       return;
     }
-    downloadFile(content, "markdown.md", "text/markdown;charset=utf-8");
+    const baseName = getExportFileBaseName(fileName);
+    downloadFile(content, `${baseName}.md`, "text/markdown;charset=utf-8");
   };
 
   const handleCopyClick = async () => {

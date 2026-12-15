@@ -1,8 +1,5 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
-import placeholder from "../data/placeholder";
-
-export const MARKDOWN_STORAGE_KEY = "markdown";
 
 let hookRegistered = false;
 
@@ -31,13 +28,23 @@ export const sanitizeMarkdownToHtml = (markdown: string): string => {
   return DOMPurify.sanitize(rawHtml);
 };
 
+const escapeHtmlTitle = (title: string): string =>
+  title
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
 /** Wraps rendered Markdown HTML inside a valid standalone UTF-8 HTML document. */
-export const buildExportHtml = (bodyHtml: string): string => `<!DOCTYPE html>
+export const buildExportHtml = (
+  bodyHtml: string,
+  title = "markItDown Export"
+): string => `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>markItDown Export</title>
+  <title>${escapeHtmlTitle(title)}</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -78,22 +85,3 @@ ${bodyHtml}
 </body>
 </html>
 `;
-
-/** Safely reads saved Markdown from localStorage, falling back to placeholder only on first visit or error. */
-export const readStoredMarkdown = (): string => {
-  try {
-    const stored = localStorage.getItem(MARKDOWN_STORAGE_KEY);
-    return stored === null ? placeholder : stored;
-  } catch {
-    return placeholder;
-  }
-};
-
-/** Safely persists Markdown to localStorage, ignoring storage quota or privacy restrictions. */
-export const writeStoredMarkdown = (value: string): void => {
-  try {
-    localStorage.setItem(MARKDOWN_STORAGE_KEY, value);
-  } catch {
-    // Ignore storage quota or restricted context failures
-  }
-};

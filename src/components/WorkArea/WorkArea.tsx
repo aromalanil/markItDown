@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import Split from "react-split";
 import MarkdownEdit, { MarkdownEditActions } from "../MarkdownEdit/MarkdownEdit";
@@ -7,34 +7,35 @@ import MarkdownPreview, {
 } from "../MarkdownPreview/MarkdownPreview";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useMarkdownEditActions } from "../../hooks/useMarkdownEditActions";
+import { useWorkspaceRhinoState } from "../../store/workspaceStore";
 import { downloadFile } from "../../utils/downloadFile";
 import {
   buildExportHtml,
-  readStoredMarkdown,
   sanitizeMarkdownToHtml,
-  writeStoredMarkdown,
 } from "../../utils/markdown";
+import {
+  getActiveFile,
+  getExportFileBaseName,
+  updateFileContentInWorkspace,
+} from "../../utils/workspace";
 
 type CompactTab = "editor" | "preview";
 
 /** Main workspace rendering side-by-side split panes on desktop and rectilinear Markdown/Preview tabs below 900px. */
 function WorkArea() {
   const isCompact = useIsMobile();
-  const [markDown, setMarkDown] = useState<string>(readStoredMarkdown);
+  const [workspace, setWorkspace] = useWorkspaceRhinoState("workspace");
   const [activeTab, setActiveTab] = useState<CompactTab>("editor");
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    writeStoredMarkdown(markDown);
-  }, [markDown]);
+  const activeFile = getActiveFile(workspace);
+  const markDown = activeFile.content;
 
-  useEffect(() => {
-    if (typeof navigator !== "undefined" && navigator.storage?.persist) {
-      navigator.storage.persist().catch(() => {
-        // Best-effort persistence hint
-      });
-    }
-  }, []);
+  const handleContentChange = (nextContent: string) => {
+    setWorkspace((prev) =>
+      updateFileContentInWorkspace(prev, activeFile.id, nextContent)
+    );
+  };
 
   const sanitizedHtml = useMemo(
     () => sanitizeMarkdownToHtml(markDown),
@@ -43,14 +44,16 @@ function WorkArea() {
 
   const editActions = useMarkdownEditActions({
     content: markDown,
-    changeContent: setMarkDown,
+    fileName: activeFile.name,
+    changeContent: handleContentChange,
     editorRef,
   });
 
   const handleDownloadHtml = () => {
+    const baseName = getExportFileBaseName(activeFile.name);
     downloadFile(
-      buildExportHtml(sanitizedHtml),
-      "export.html",
+      buildExportHtml(sanitizedHtml, activeFile.name),
+      `${baseName}.html`,
       "text/html;charset=utf-8"
     );
   };
@@ -124,7 +127,7 @@ function WorkArea() {
             >
               <MarkdownEdit
                 content={markDown}
-                changeContent={setMarkDown}
+                changeContent={handleContentChange}
                 editorRef={editorRef}
                 hideHeader={true}
                 actions={editActions}
@@ -155,14 +158,14 @@ function WorkArea() {
     <WorkAreaContainer>
       <StyledSplit
         sizes={[50, 50]}
-        minSize={300}
+        minSize={280}
         expandToMin={true}
         gutterAlign="center"
         direction="horizontal"
       >
         <MarkdownEdit
           content={markDown}
-          changeContent={setMarkDown}
+          changeContent={handleContentChange}
           editorRef={editorRef}
           actions={editActions}
         />
@@ -176,20 +179,14 @@ function WorkArea() {
 }
 
 const WorkAreaContainer = styled.main`
-  width: 100%;
-  max-width: 100vw;
-  height: calc(100vh - 3.75rem);
-  height: calc(100dvh - 3.75rem);
-  margin: auto;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
   display: flex;
   align-items: stretch;
   justify-content: center;
   overflow: hidden;
-
-  @media screen and (max-width: 639.95px) {
-    height: calc(100vh - 3.5rem);
-    height: calc(100dvh - 3.5rem);
-  }
 `;
 
 const StyledSplit = styled(Split)`

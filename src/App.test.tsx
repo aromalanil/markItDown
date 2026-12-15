@@ -5,6 +5,8 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import themeData from "./data/theme";
 import { MOBILE_MEDIA_QUERY } from "./hooks/useIsMobile";
+import * as workspaceDb from "./utils/workspaceDb";
+import { createDefaultWorkspace } from "./utils/workspace";
 
 vi.mock("virtual:pwa-register", () => ({
   registerSW: vi.fn(),
@@ -29,11 +31,18 @@ const mockViewport = (isMobile: boolean) => {
 
 describe("App", () => {
   beforeEach(() => {
+    vi.restoreAllMocks();
     vi.clearAllMocks();
     localStorage.clear();
     document.body.className = "";
     document.body.removeAttribute("style");
+    delete window.launchQueue;
     mockViewport(false);
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 1280,
+    });
 
     let themeColorMeta = document.querySelector('meta[name="theme-color"]');
     if (!themeColorMeta) {
@@ -56,10 +65,16 @@ describe("App", () => {
     }
   });
 
-  it("renders navbar, editor, and preview panes", () => {
+  it("renders navbar, docked sidebar, editor, and preview panes on desktop", () => {
     render(<App />);
     expect(
       screen.getByRole("heading", { name: /markItDown/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("complementary", { name: /workspace sidebar/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "README.md" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /^markdown$/i })
@@ -70,6 +85,114 @@ describe("App", () => {
     expect(
       screen.getByRole("link", { name: /github repository/i })
     ).toHaveAttribute("href", "https://github.com/aromalanil/markItDown");
+  });
+
+  it("collapses and re-expands docked desktop sidebar cleanly", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const toggleBtn = screen.getByRole("button", {
+      name: /toggle workspace sidebar/i,
+    });
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(toggleBtn);
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(toggleBtn);
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("supports creating, renaming, switching, and deleting .md files with Undo", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const editor = screen.getByRole("textbox", { name: /markdown editor/i });
+    fireEvent.change(editor, { target: { value: "# Readme Body" } });
+
+    await user.click(
+      screen.getByRole("button", { name: /new markdown file/i })
+    );
+
+    const renameInput = await screen.findByRole("textbox", {
+      name: /rename untitled\.md/i,
+    });
+    fireEvent.change(renameInput, { target: { value: "notes.md" } });
+    fireEvent.keyDown(renameInput, { key: "Enter" });
+
+    expect(
+      await screen.findByRole("button", { name: "notes.md" })
+    ).toBeInTheDocument();
+    expect(editor).toHaveValue("");
+
+    fireEvent.change(editor, { target: { value: "# Second File" } });
+
+    // Switch back to README.md and confirm both files preserve their content
+    await user.click(screen.getByRole("button", { name: "README.md" }));
+    expect(editor).toHaveValue("# Readme Body");
+
+    await user.click(screen.getByRole("button", { name: "notes.md" }));
+    expect(editor).toHaveValue("# Second File");
+
+    // Delete notes.md then undo
+    await user.click(screen.getByRole("button", { name: /delete notes\.md/i }));
+    expect(
+      screen.queryByRole("button", { name: "notes.md" })
+    ).not.toBeInTheDocument();
+    expect(editor).toHaveValue("# Readme Body");
+
+    await user.click(await screen.findByRole("button", { name: /undo/i }));
+    expect(
+      await screen.findByRole("button", { name: "notes.md" })
+    ).toBeInTheDocument();
+  });
+
+  it("hydrates from IndexedDB, persists on pagehide flush, and handles launchQueue files", async () => {
+    const savedState = createDefaultWorkspace("# Saved In IndexedDB");
+    vi.spyOn(workspaceDb, "readWorkspaceFromDb").mockResolvedValue(savedState);
+    const writeSpy = vi
+      .spyOn(workspaceDb, "writeWorkspaceToDb")
+      .mockResolvedValue(undefined);
+
+    let launchConsumer:
+      | ((params: { files?: ReadonlyArray<{ getFile: () => Promise<File> }> }) => void)
+      | undefined;
+    window.launchQueue = {
+      setConsumer(consumer) {
+        launchConsumer = consumer;
+      },
+    };
+
+    render(<App />);
+
+    const editor = screen.getByRole("textbox", { name: /markdown editor/i });
+    await waitFor(() => {
+      expect(editor).toHaveValue("# Saved In IndexedDB");
+    });
+
+    fireEvent.change(editor, { target: { value: "# Pending Flush" } });
+    fireEvent(window, new Event("pagehide"));
+
+    await waitFor(() => {
+      expect(writeSpy).toHaveBeenCalled();
+    });
+
+    const openedFile = {
+      getFile: async () =>
+        ({
+          name: "launched.md",
+          text: async () => "# From OS Handler",
+        }) as unknown as File,
+    };
+
+    act(() => {
+      launchConsumer?.({ files: [openedFile] });
+    });
+
+    expect(
+      await screen.findByRole("button", { name: "launched.md" })
+    ).toBeInTheDocument();
+    expect(editor).toHaveValue("# From OS Handler");
   });
 
   it("updates sanitized HTML preview when typing, strips unsafe HTML, and enforces external link attributes", () => {
@@ -146,12 +269,9 @@ describe("App", () => {
     ).toBeInTheDocument();
   });
 
-  it("switches themes, dark mode, and code dark mode", async () => {
+  it("switches themes, dark mode, and code dark mode from unified sidebar", async () => {
     const user = userEvent.setup();
     render(<App />);
-
-    const themeBtn = screen.getByRole("button", { name: /change theme/i });
-    await user.click(themeBtn);
 
     const purpleThemeBtn = screen.getByRole("button", {
       name: /select purple theme/i,
@@ -211,13 +331,13 @@ describe("App", () => {
     expect(document.body.style.getPropertyValue("--link-color")).toBe(
       "#0969da"
     );
-    const logoSvg = container.querySelector("nav svg");
+    const logoSvg = container.querySelector("nav h3 svg");
     expect(logoSvg).not.toBeNull();
     expect(logoSvg?.textContent).toContain("101");
     expect(logoSvg?.textContent).toContain("Md");
   });
 
-  it("shows update prompt snackbar when a new service worker is ready", async () => {
+  it("shows update prompt toast when a new service worker is ready", async () => {
     const updateFn = vi.fn().mockResolvedValue(undefined);
     let capturedCallbacks: { onNeedRefresh?: () => void } | undefined;
     vi.mocked(registerSW).mockImplementation((opts) => {
@@ -240,15 +360,16 @@ describe("App", () => {
     expect(updateFn).toHaveBeenCalledWith(true);
   });
 
-  it("renders Markdown/Preview tabs on compact viewports, preserves editor content, and opens sidenav drawer", async () => {
+  it("renders Markdown/Preview tabs on compact viewports and opens drawer with file tree & theme", async () => {
     mockViewport(true);
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
     const user = userEvent.setup();
     render(<App />);
 
-    // Desktop top-right controls move into drawer on mobile & tablet
-    expect(
-      screen.queryByRole("button", { name: /change theme/i })
-    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: /^markdown$/i })
     ).not.toBeInTheDocument();
@@ -281,12 +402,10 @@ describe("App", () => {
       "# Mobile Draft"
     );
 
-    // Open compact navigation drawer
     await user.click(
-      screen.getByRole("button", { name: /open navigation menu/i })
+      screen.getByRole("button", { name: /toggle workspace sidebar/i })
     );
-    expect(await screen.findByText(/^theme$/i)).toBeInTheDocument();
-    expect(screen.queryByText("Current Draft")).not.toBeInTheDocument();
+    expect(await screen.findByText(/^files$/i)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /github repository/i })
     ).toHaveAttribute("target", "_blank");

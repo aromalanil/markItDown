@@ -1,19 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { downloadFile } from "./downloadFile";
-import {
-  buildExportHtml,
-  MARKDOWN_STORAGE_KEY,
-  readStoredMarkdown,
-  sanitizeMarkdownToHtml,
-  writeStoredMarkdown,
-} from "./markdown";
-import placeholder from "../data/placeholder";
+import { buildExportHtml, sanitizeMarkdownToHtml } from "./markdown";
 
 describe("markdown utilities and download helper", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.useRealTimers();
-    localStorage.clear();
   });
 
   it("enforces target=_blank and rel=noopener noreferrer on external links while keeping #anchors local", () => {
@@ -30,29 +22,12 @@ describe("markdown utilities and download helper", () => {
     expect(links[1]).not.toHaveAttribute("target");
   });
 
-  it("wraps exported HTML in a standalone UTF-8 document", () => {
-    const doc = buildExportHtml("<h1>Hello</h1>");
+  it("wraps exported HTML in a standalone UTF-8 document with escaped title", () => {
+    const doc = buildExportHtml("<h1>Hello</h1>", 'notes & <draft>.md');
     expect(doc).toContain("<!DOCTYPE html>");
     expect(doc).toContain('<meta charset="utf-8" />');
+    expect(doc).toContain("<title>notes &amp; &lt;draft&gt;.md</title>");
     expect(doc).toContain("<h1>Hello</h1>");
-  });
-
-  it("preserves empty string in localStorage and falls back safely on errors", () => {
-    expect(readStoredMarkdown()).toBe(placeholder);
-
-    writeStoredMarkdown("");
-    expect(readStoredMarkdown()).toBe("");
-
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("SecurityError");
-    });
-    expect(readStoredMarkdown()).toBe(placeholder);
-
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("QuotaExceededError");
-    });
-    expect(() => writeStoredMarkdown("test")).not.toThrow();
-    expect(MARKDOWN_STORAGE_KEY).toBe("markdown");
   });
 
   it("revokes object URL after 10 seconds instead of immediately", () => {
