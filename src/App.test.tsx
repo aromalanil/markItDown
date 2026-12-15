@@ -85,6 +85,9 @@ describe("App", () => {
     expect(
       screen.getByRole("link", { name: /github repository/i })
     ).toHaveAttribute("href", "https://github.com/aromalanil/markItDown");
+    expect(
+      screen.getByRole("link", { name: /privacy policy/i })
+    ).toHaveAttribute("href", "/privacy.html");
   });
 
   it("collapses and re-expands docked desktop sidebar cleanly", async () => {

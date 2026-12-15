@@ -12,6 +12,7 @@ import {
   LuFileUp,
   LuFolderPlus,
   LuGithub,
+  LuShieldCheck,
   LuX,
 } from "react-icons/lu";
 import { useThemeRhinoState } from "../../store/themeStore";
@@ -45,7 +46,7 @@ const THEME_DISPLAY_NAMES: Record<string, string> = {
   lightGreen: "Green",
 };
 
-/** Unified Explorer tree, file import, theme appearance controls, and GitHub link. */
+/** Unified Explorer tree, file import, theme appearance controls, and footer links. */
 export function SidebarContent({
   showDrawerHeader = false,
   stableViewportHeight = null,
@@ -322,18 +323,26 @@ export function SidebarContent({
 
         <FooterDivider />
 
-        <SidebarExternalLink
-          href="https://github.com/aromalanil/markItDown"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub repository"
-        >
-          <LinkContent>
-            <LuGithub aria-hidden="true" />
-            <span>GitHub Repository</span>
-          </LinkContent>
-          <LuExternalLink aria-hidden="true" />
-        </SidebarExternalLink>
+        <FooterLinks>
+          <SidebarFooterLink href="/privacy.html" aria-label="Privacy policy">
+            <LinkContent>
+              <LuShieldCheck aria-hidden="true" />
+              <span>Privacy Policy</span>
+            </LinkContent>
+          </SidebarFooterLink>
+        </FooterLinks>
+        <SidebarFooterLink
+            href="https://github.com/aromalanil/markItDown"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub repository"
+          >
+            <LinkContent>
+              <LuGithub aria-hidden="true" />
+              <span>GitHub Repository</span>
+            </LinkContent>
+            <LuExternalLink aria-hidden="true" />
+          </SidebarFooterLink>
       </SidebarFooter>
       </SidebarBody>
 
@@ -555,7 +564,13 @@ const FooterDivider = styled.hr`
   margin: 0;
 `;
 
-const SidebarExternalLink = styled.a`
+const FooterLinks = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+`;
+
+const SidebarFooterLink = styled.a`
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Privacy Policy | markItDown</title>
+    <meta name="title" content="Privacy Policy | markItDown" />
+    <meta
+      name="description"
+      content="Privacy Policy for markItDown — a free, open-source, offline-ready Markdown editor."
+    />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="minimum-scale=1, initial-scale=1, width=device-width, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#3f51b5" />
+    <link rel="canonical" href="https://markitdown.aromalanil.in/privacy" />
+
+    <link rel="icon" href="/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+    <link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#2d2e35" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-color: #3f51b5;
+        --body-color: #ffffff;
+        --body-accent-color: #eef0f3;
+        --elevated-surface-color: #ffffff;
+        --primary-text-color: #24292e;
+        --muted-text-color: #57606a;
+        --link-color: #3f51b5;
+        --table-border-color: #d8dee4;
+        --open-sans-font: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --source-code-font: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not(.light) {
+          --body-color: #16171a;
+          --body-accent-color: #26282e;
+          --elevated-surface-color: #2f323a;
+          --primary-text-color: #e4e6eb;
+          --muted-text-color: #9ba1ab;
+          --link-color: #8c9eff;
+          --table-border-color: #343740;
+        }
+      }
+
+      :root.dark {
+        --body-color: #16171a;
+        --body-accent-color: #26282e;
+        --elevated-surface-color: #2f323a;
+        --primary-text-color: #e4e6eb;
+        --muted-text-color: #9ba1ab;
+        --link-color: #8c9eff;
+        --table-border-color: #343740;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--body-color);
+        color: var(--primary-text-color);
+        font-family: var(--open-sans-font);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .navbar {
+        border-top: 3px solid var(--primary-color);
+        background-color: var(--body-accent-color);
+        border-bottom: 1px solid var(--table-border-color);
+        height: 3.75rem;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        color: var(--primary-text-color);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.25rem;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-logo {
+        width: 2.125rem;
+        height: 2.125rem;
+        flex-shrink: 0;
+      }
+
+      .brand-logo-tile {
+        fill: var(--primary-color);
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.4375rem 0.875rem;
+        border-radius: 6px;
+        border: 1px solid var(--table-border-color);
+        background-color: var(--body-color);
+        color: var(--primary-text-color);
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: border-color 150ms ease;
+      }
+
+      .back-link:hover {
+        border-color: var(--muted-text-color);
+      }
+
+      .back-link:focus-visible,
+      .brand:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--link-color);
+        outline-offset: 2px;
+      }
+
+      .container {
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 3.5rem;
+      }
+
+      .page-header {
+        padding-bottom: 1.25rem;
+        margin-bottom: 1.75rem;
+        border-bottom: 1px solid var(--table-border-color);
+      }
+
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 2rem;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+
+      .meta {
+        margin: 0;
+        color: var(--muted-text-color);
+        font-size: 0.9rem;
+      }
+
+      .summary-card {
+        background-color: var(--body-accent-color);
+        border: 1px solid var(--table-border-color);
+        border-left: 4px solid var(--primary-color);
+        padding: 1rem 1.25rem;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+      }
+
+      .summary-card strong {
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+
+      section {
+        margin-bottom: 1.75rem;
+      }
+
+      h2 {
+        margin: 0 0 0.625rem;
+        font-size: 1.2rem;
+        line-height: 1.35;
+      }
+
+      p {
+        margin: 0 0 0.875rem;
+      }
+
+      ul {
+        margin: 0 0 0.875rem;
+        padding-left: 1.375rem;
+      }
+
+      li {
+        margin-bottom: 0.45rem;
+      }
+
+      code {
+        font-family: var(--source-code-font);
+        font-size: 0.875em;
+        padding: 0.125rem 0.375rem;
+        border-radius: 4px;
+        background-color: var(--body-accent-color);
+        border: 1px solid var(--table-border-color);
+      }
+
+      a {
+        color: var(--link-color);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .footer {
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--table-border-color);
+        color: var(--muted-text-color);
+        font-size: 0.875rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      @media screen and (max-width: 639.95px) {
+        .navbar {
+          height: 3.5rem;
+          padding: 0 1rem;
+        }
+
+        .brand {
+          font-size: 1.125rem;
+          gap: 0.5rem;
+        }
+
+        .brand-logo {
+          width: 1.875rem;
+          height: 1.875rem;
+        }
+
+        .container {
+          padding: 1.75rem 1rem 2.75rem;
+        }
+
+        h1 {
+          font-size: 1.625rem;
+        }
+      }
+    </style>
+
+    <script>
+      (function () {
+        try {
+          var storedDark = localStorage.getItem('isDarkMode');
+          if (storedDark === 'true') {
+            document.documentElement.classList.add('dark');
+          } else if (storedDark === 'false') {
+            document.documentElement.classList.add('light');
+          }
+
+          var rawTheme = localStorage.getItem('theme');
+          if (rawTheme) {
+            var theme = JSON.parse(rawTheme);
+            if (theme && typeof theme.primaryColor === 'string') {
+              document.documentElement.style.setProperty('--primary-color', theme.primaryColor);
+              var isDark = document.documentElement.classList.contains('dark');
+              var linkColor = isDark
+                ? theme.darkLinkColor || theme.linkColor || theme.primaryColor
+                : theme.linkColor || theme.primaryColor;
+              document.documentElement.style.setProperty('--link-color', linkColor);
+              var meta = document.querySelector('meta[name="theme-color"]');
+              if (meta) {
+                meta.setAttribute('content', theme.primaryColor);
+              }
+            }
+          }
+        } catch (e) {
+          // Ignore storage access errors and keep CSS defaults
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <header class="navbar">
+      <a class="brand" href="/">
+        <svg
+          class="brand-logo"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 398 398"
+          aria-hidden="true"
+        >
+          <rect
+            class="brand-logo-tile"
+            x="11"
+            y="11"
+            width="376"
+            height="376"
+            stroke="#fff"
+            stroke-width="22"
+          />
+          <text
+            x="42"
+            y="92"
+            fill="#fff"
+            font-size="50"
+            font-family="'DM Sans', 'Open Sans', sans-serif"
+          >
+            101
+          </text>
+          <text
+            x="199"
+            y="278"
+            text-anchor="middle"
+            fill="#fff"
+            font-size="150"
+            font-family="'DM Sans', 'Open Sans', sans-serif"
+          >
+            Md
+          </text>
+        </svg>
+        <span>markItDown</span>
+      </a>
+      <a class="back-link" href="/">Back to Editor</a>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <h1>Privacy Policy</h1>
+        <p class="meta">
+          Effective date: December 15, 2026 &middot; Last updated: December 15, 2026
+        </p>
+      </div>
+
+      <div class="summary-card">
+        <strong>In short: markItDown does not collect your personal data.</strong>
+        Everything you write, open, preview, and export happens locally on your device. No account,
+        tracking, or analytics are used.
+      </div>
+
+      <section aria-labelledby="overview">
+        <h2 id="overview">1. Overview</h2>
+        <p>
+          This Privacy Policy explains how <strong>markItDown</strong> (available on the web at
+          <a href="https://markitdown.aromalanil.in/">markitdown.aromalanil.in</a> and as the
+          <strong>markItDown</strong> Android app), developed by <strong>Aromal Anil</strong>,
+          handles your information.
+        </p>
+      </section>
+
+      <section aria-labelledby="data-collection">
+        <h2 id="data-collection">2. Data We Collect</h2>
+        <p>
+          markItDown is a client-side Markdown editor and does <strong>not</strong> collect,
+          transmit, sell, or share any personal information. Specifically:
+        </p>
+        <ul>
+          <li>We do not require user accounts, registration, or sign-in.</li>
+          <li>We do not collect analytics, usage telemetry, crash reports, or advertising IDs.</li>
+          <li>We do not upload or read the Markdown documents or files you create or open.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="local-storage">
+        <h2 id="local-storage">3. Local Storage on Your Device</h2>
+        <p>
+          To preserve your work and settings across sessions and allow offline use, markItDown
+          stores data strictly on your own device:
+        </p>
+        <ul>
+          <li>
+            <strong>Documents &amp; Workspace:</strong> Your Markdown files and folder structure are
+            saved locally in your browser/app storage (<code>IndexedDB</code>, with a
+            <code>localStorage</code> fallback).
+          </li>
+          <li>
+            <strong>Appearance Preferences:</strong> Your selected color theme, dark mode, code
+            block dark mode, and sidebar state are saved locally in <code>localStorage</code>.
+          </li>
+          <li>
+            <strong>Offline App Cache:</strong> Static application files are cached locally by a
+            Service Worker so markItDown works offline.
+          </li>
+        </ul>
+        <p>
+          You can delete individual files inside the app or remove all stored data at any time by
+          clearing site/app data in your browser or device settings.
+        </p>
+      </section>
+
+      <section aria-labelledby="files-exports">
+        <h2 id="files-exports">4. File Imports and Exports</h2>
+        <p>
+          When you import <code>.md</code>, <code>.markdown</code>, or <code>.txt</code> files, open
+          a file from your operating system, or export your work as Markdown or HTML, all processing
+          happens locally on your device. No files are sent to external servers.
+        </p>
+      </section>
+
+      <section aria-labelledby="third-party">
+        <h2 id="third-party">5. Third-Party Services &amp; External Links</h2>
+        <ul>
+          <li>
+            <strong>Google Fonts:</strong> markItDown loads typography stylesheets and font files
+            from Google Fonts (<code>fonts.googleapis.com</code> and
+            <code>fonts.gstatic.com</code>). When your device fetches these fonts, Google may
+            receive standard network request data such as your IP address and user agent under
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer"
+              >Google&rsquo;s Privacy Policy</a
+            >.
+          </li>
+          <li>
+            <strong>Static Hosting:</strong> The web app is delivered by static hosting
+            infrastructure, which may process standard server access logs (such as IP address and
+            request metadata) solely to serve and protect the website.
+          </li>
+          <li>
+            <strong>External Links:</strong> Links to external websites (such as the GitHub
+            repository or links inside your Markdown previews) are governed by the privacy policies
+            of those respective websites.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="children">
+        <h2 id="children">6. Children&rsquo;s Privacy</h2>
+        <p>
+          Because markItDown does not collect personal information from any users, it does not
+          knowingly collect personal information from children under 13 (or the applicable age in
+          your jurisdiction).
+        </p>
+      </section>
+
+      <section aria-labelledby="changes">
+        <h2 id="changes">7. Changes to This Policy</h2>
+        <p>
+          If this Privacy Policy is updated, the revised version will be published on this page with
+          an updated effective date.
+        </p>
+      </section>
+
+      <section aria-labelledby="contact">
+        <h2 id="contact">8. Contact</h2>
+        <p>
+          If you have any questions about this Privacy Policy or markItDown, please contact
+          <strong>Aromal Anil</strong> at <a href="mailto:hi@aromalanil.in">hi@aromalanil.in</a> or
+          visit the
+          <a
+            href="https://github.com/aromalanil/markItDown"
+            target="_blank"
+            rel="noopener noreferrer"
+            >markItDown GitHub repository</a
+          >.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <span>markItDown &middot; Open Source (MIT License)</span>
+        <a href="/">Return to markItDown</a>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -38,8 +38,8 @@ Run all checks after code changes:
 
 ## PWA & Static Assets
 
-- `vite.config.ts` sets `manifest: false` to preserve `public/manifest.json`, uses `registerType: "prompt"` (`PwaUpdatePrompt`), runtime-caches Google Fonts, and excludes `.well-known/**` from precaching and navigation fallback.
-- `public/_redirects` and `public/_headers` configure Netlify routing/headers. Setting `TWA_PACKAGE_NAME` and `TWA_SHA256_FINGERPRINTS` (comma-separated, see `.env.sample`) emits `dist/.well-known/assetlinks.json` at build time; production publish directory is `dist/`.
+- `vite.config.ts` sets `manifest: false` to preserve `public/manifest.json`, uses `registerType: "prompt"` (`PwaUpdatePrompt`), runtime-caches Google Fonts, and excludes `.well-known/**` (and `/privacy` routes from navigation fallback while precaching `public/privacy.html`).
+- `public/_redirects` and `public/_headers` configure Netlify routing/headers (including `/privacy` -> `/privacy.html`). Setting `TWA_PACKAGE_NAME` and `TWA_SHA256_FINGERPRINTS` (comma-separated, see `.env.sample`) emits `dist/.well-known/assetlinks.json` at build time; production publish directory is `dist/`.
 
 ## Testing
 
