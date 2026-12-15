@@ -1,47 +1,53 @@
-// This is the default placeholder Markup for the App
+// This is the default placeholder Markdown for the App
 
-const placeholder = `# Hello 👋
+const placeholder = `# Welcome to markItDown ✍️
 
-markItDown is a markdown editor ✍ designed by [Aromal Anil](https://github.com/aromalanil)
+**Write cleanly. Preview live. Zero accounts.**
 
-## 🤷‍♂️ What can you write here
+Whether you're drafting a \`README.md\`, organizing dev notes, or pasting a wall of Markdown from an AI chat so it's actually *readable*—you're in the right place.
 
-1. Code
-  * eg: \`<div></div>\` or
-  * eg:
+> **Quick tip:** Edit anything here and watch the preview update live (on mobile, switch between **Markdown** and **Preview** above). Ready for a blank slate? Tap the **trash icon** to clear—there's an **Undo** button if you change your mind.
 
-   \`\`\`bash
-   npm install happiness
-   \`\`\`
+---
 
-2. Blockquote
-  * eg:
+## 🧭 What You Can Do Here
 
-   > Blockquote
+Everything auto-saves locally on your device and works **offline**—in your browser or the Android app.
 
-3. Different Text Style
-  * **Bold**
-  * *Italic*
-  * ~~Strikethrough~~
+| Feature | Where to find it | Why it's handy |
+| :--- | :---: | ---: |
+| **Files & Folders** | Sidebar | Multi-doc notes, drag & drop, \`.md\` import |
+| **Themes & Dark Mode** | Sidebar → Theme | 7 color palettes + separate Dark Code toggle |
+| **Copy & Clear** | Editor toolbar | One-tap copy, or clear safely with Undo |
+| **Export \`.md\` / \`.html\`** | Pane toolbars | Download raw Markdown or standalone HTML |
 
-4. Tables
+---
 
-   | Name          | Age           | Salary|
-   | ------------- |:-------------:| -----:|
-   | Robert        | 50            | $16000|
-   | Clint         | 24            |$120000|
-   | Tommy         | 18            | $1000 |
+## ⚡ Live Markdown Cheat Sheet
 
-5. Images
+### Text, Links & Lists
+- Style words with **bold** (\`**bold**\`), *italic* (\`*italic*\`), and ~~strikethrough~~ (\`~~nope~~\`).
+- Wrap \`inline code\` in backticks, or drop in [clickable links](https://github.com/aromalanil/markItDown).
+- Nest ordered and bulleted steps effortlessly:
+  1. Paste or write your Markdown
+  2. Pick a theme that matches your mood
+  3. Export when it's ready to ship
 
-   ![React](https://d2eip9sf3oo6c2.cloudfront.net/series/square_covers/000/000/412/square_256/AccessibleReact_1000.png)
+### Code Blocks
+Add a language name after three backticks for syntax highlighting:
 
-## 🛸 Technologies Used
+\`\`\`ts
+type Vibe = "focused" | "caffeinated";
 
-* React
-* TypeScript
-* Emotion
-* Vite
+// Works offline, even when your Wi-Fi gives up
+export function write(vibe: Vibe = "caffeinated"): string {
+  return \`Mode: \${vibe}. Ready to ship.\`;
+}
+\`\`\`
+
+---
+
+*Crafted by [Aromal Anil](https://aromalanil.in) · Indie, open-source, and tracker-free.*
 `;
 
 export default placeholder;

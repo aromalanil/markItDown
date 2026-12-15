@@ -120,7 +120,7 @@ export const createDefaultWorkspace = (
       [id]: {
         id,
         kind: "file",
-        name: "README.md",
+        name: "Welcome.md",
         parentId: null,
         content: initialContent ?? placeholder,
         createdAt: now,

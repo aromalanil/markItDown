@@ -68,13 +68,13 @@ describe("App", () => {
   it("renders navbar, docked sidebar, editor, and preview panes on desktop", () => {
     render(<App />);
     expect(
-      screen.getByRole("heading", { name: /markItDown/i })
+      screen.getByRole("heading", { name: /^markItDown$/i })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("complementary", { name: /workspace sidebar/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "README.md" })
+      screen.getByRole("button", { name: "Welcome.md" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /^markdown$/i })
@@ -127,8 +127,8 @@ describe("App", () => {
 
     fireEvent.change(editor, { target: { value: "# Second File" } });
 
-    // Switch back to README.md and confirm both files preserve their content
-    await user.click(screen.getByRole("button", { name: "README.md" }));
+    // Switch back to Welcome.md and confirm both files preserve their content
+    await user.click(screen.getByRole("button", { name: "Welcome.md" }));
     expect(editor).toHaveValue("# Readme Body");
 
     await user.click(screen.getByRole("button", { name: "notes.md" }));
