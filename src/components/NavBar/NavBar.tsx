@@ -1,61 +1,57 @@
-import { useState } from "react";
-import styled from "@emotion/styled";
-import { LuGithub, LuMenu } from "react-icons/lu";
-import MarkDownLogo from "../Logo/Logo";
-import ThemeToggle from "../ThemeToggle/ThemeToggle";
-import MobileDrawer from "../MobileDrawer/MobileDrawer";
-import { useIsMobile } from "../../hooks/useIsMobile";
+import styled from '@emotion/styled';
+import { LuMenu, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu';
+import MarkDownLogo from '../Logo/Logo';
+import { useIsMobile } from '../../hooks/useIsMobile';
+import {
+  resolveSidebarOpen,
+  useWorkspaceRhinoState,
+  useWorkspaceRhinoValue,
+} from '../../store/workspaceStore';
+import { getActiveFile, getBreadcrumbPath } from '../../utils/workspace';
 
-/** Developer Slate top workbench bar with brand accent border, desktop controls, and compact drawer trigger. */
+/** Unified Developer Slate workbench header with sidebar toggle, brand logo, and active file badge. */
 function NavBar() {
   const isCompact = useIsMobile();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useWorkspaceRhinoState('sidebarOpen');
+  const effectiveOpen = resolveSidebarOpen(sidebarOpen, isCompact);
+  const workspace = useWorkspaceRhinoValue('workspace');
+  const activeFile = getActiveFile(workspace);
+  const breadcrumb = getBreadcrumbPath(workspace.nodes, activeFile.id).join(' / ');
+
+  const handleToggleSidebar = () => {
+    setSidebarOpen(!effectiveOpen);
+  };
 
   return (
     <Navbar>
       <NavLeft>
-        {isCompact && (
-          <MenuButton
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={drawerOpen}
-          >
+        <MenuButton
+          type="button"
+          onClick={handleToggleSidebar}
+          aria-label="Toggle workspace sidebar"
+          aria-expanded={effectiveOpen}
+          title={effectiveOpen ? 'Hide sidebar' : 'Show sidebar'}>
+          {isCompact ? (
             <LuMenu aria-hidden="true" />
-          </MenuButton>
-        )}
+          ) : effectiveOpen ? (
+            <LuPanelLeftClose aria-hidden="true" />
+          ) : (
+            <LuPanelLeftOpen aria-hidden="true" />
+          )}
+        </MenuButton>
         <Title>
           <MarkDownLogo />
           <span>markItDown</span>
         </Title>
       </NavLeft>
 
-      {!isCompact && (
-        <NavRight>
-          <ThemeToggle />
-          <GitHubLink
-            href="https://github.com/aromalanil/markItDown"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub repository"
-            title="GitHub repository"
-          >
-            <LuGithub aria-hidden="true" />
-          </GitHubLink>
-        </NavRight>
-      )}
-
-      {isCompact && (
-        <MobileDrawer
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-        />
-      )}
+      <ActiveFileBadge title={breadcrumb}>{breadcrumb}</ActiveFileBadge>
     </Navbar>
   );
 }
 
 const Navbar = styled.nav`
+  flex-shrink: 0;
   margin: 0;
   border-top: 3px solid var(--primary-color);
   background-color: var(--body-accent-color);
@@ -70,6 +66,7 @@ const Navbar = styled.nav`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 
   * {
     user-select: none;
@@ -84,7 +81,7 @@ const Navbar = styled.nav`
 const NavLeft = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
   min-width: 0;
 `;
 
@@ -93,12 +90,12 @@ const MenuButton = styled.button`
   border: 1px solid var(--table-border-color);
   border-radius: 6px;
   color: var(--primary-text-color);
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -112,6 +109,12 @@ const MenuButton = styled.button`
   &:focus-visible {
     outline: 2px solid var(--link-color);
     outline-offset: 2px;
+  }
+
+  @media screen and (max-width: 899.95px) {
+    min-width: 40px;
+    min-height: 40px;
+    font-size: 1.25rem;
   }
 `;
 
@@ -131,37 +134,27 @@ const Title = styled.h3`
   }
 `;
 
-const NavRight = styled.div`
-  height: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-`;
-
-const GitHubLink = styled.a`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  font-size: 1.05rem;
+const ActiveFileBadge = styled.span`
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.25rem 0.625rem;
   border-radius: 6px;
+  border: 1px solid var(--table-border-color);
   background-color: var(--body-color);
   color: var(--muted-text-color);
-  border: 1px solid var(--table-border-color);
+  font-family: var(--source-code-font);
+  font-size: 0.78125rem;
   transition:
-    color 150ms ease,
-    border-color 150ms ease,
-    background-color var(--color-transition);
+    background-color var(--color-transition),
+    border-color var(--color-transition),
+    color var(--color-transition);
 
-  &:hover {
-    color: var(--primary-text-color);
-    border-color: var(--muted-text-color);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--link-color);
-    outline-offset: 2px;
+  @media screen and (max-width: 479.95px) {
+    max-width: 34vw;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.45rem;
   }
 `;
 

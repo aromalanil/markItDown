@@ -43,7 +43,7 @@ function ThemeSwatches() {
 
 const ThemeGrid = styled.div`
   display: flex;
-  gap: 0.625rem;
+  gap: 0.4375rem;
   align-items: center;
   flex-wrap: wrap;
 `;
@@ -53,8 +53,8 @@ const SwatchButton = styled("button", {
 })<{ swatchColor: string; isSelected: boolean }>`
   background-color: ${({ swatchColor }) => swatchColor};
   cursor: pointer;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
   border: 2px solid var(--body-color);
   box-shadow: ${({ isSelected }) =>

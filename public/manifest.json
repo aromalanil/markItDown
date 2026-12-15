@@ -14,6 +14,15 @@
   "launch_handler": {
     "client_mode": "focus-existing"
   },
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "text/markdown": [".md", ".markdown"],
+        "text/plain": [".txt"]
+      }
+    }
+  ],
   "icons": [
     {
       "src": "favicon/android-chrome-192x192.png",
