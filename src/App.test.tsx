@@ -50,7 +50,7 @@ describe("App", () => {
       themeColorMeta.setAttribute("name", "theme-color");
       document.head.appendChild(themeColorMeta);
     }
-    themeColorMeta.setAttribute("content", "#3f51b5");
+    themeColorMeta.setAttribute("content", "#2d2e35");
 
     if (!document.getElementById("code-stylesheet")) {
       const link = document.createElement("link");

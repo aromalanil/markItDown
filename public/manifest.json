@@ -9,7 +9,7 @@
   "orientation": "any",
   "lang": "en",
   "categories": ["productivity", "utilities", "developer"],
-  "theme_color": "#3f51b5",
+  "theme_color": "#2d2e35",
   "background_color": "#ffffff",
   "launch_handler": {
     "client_mode": "focus-existing"
