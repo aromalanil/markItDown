@@ -3,7 +3,6 @@ import { LuMenu, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu';
 import MarkDownLogo from '../Logo/Logo';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import {
-  resolveSidebarOpen,
   useWorkspaceRhinoState,
   useWorkspaceRhinoValue,
 } from '../../store/workspaceStore';
@@ -12,14 +11,21 @@ import { getActiveFile, getBreadcrumbPath } from '../../utils/workspace';
 /** Unified Developer Slate workbench header with sidebar toggle, brand logo, and active file badge. */
 function NavBar() {
   const isCompact = useIsMobile();
-  const [sidebarOpen, setSidebarOpen] = useWorkspaceRhinoState('sidebarOpen');
-  const effectiveOpen = resolveSidebarOpen(sidebarOpen, isCompact);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] =
+    useWorkspaceRhinoState('desktopSidebarOpen');
+  const [mobileDrawerOpen, setMobileDrawerOpen] =
+    useWorkspaceRhinoState('mobileDrawerOpen');
+  const effectiveOpen = isCompact ? mobileDrawerOpen : desktopSidebarOpen;
   const workspace = useWorkspaceRhinoValue('workspace');
   const activeFile = getActiveFile(workspace);
   const breadcrumb = getBreadcrumbPath(workspace.nodes, activeFile.id).join(' / ');
 
   const handleToggleSidebar = () => {
-    setSidebarOpen(!effectiveOpen);
+    if (isCompact) {
+      setMobileDrawerOpen(!mobileDrawerOpen);
+    } else {
+      setDesktopSidebarOpen(!desktopSidebarOpen);
+    }
   };
 
   return (

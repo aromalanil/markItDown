@@ -1,6 +1,6 @@
 import type { ChangeEvent } from "react";
 import styled from "@emotion/styled";
-import { useThemeRhinoState, writeStoredValue } from "../../store/themeStore";
+import { useThemeRhinoState } from "../../store/themeStore";
 import { ToggleSwitch } from "../common/ToggleSwitch";
 import DarkCodeToggle from "../DarkCodeToggle/DarkCodeToggle";
 
@@ -15,14 +15,11 @@ function DarkModeToggle({ showHints = false }: DarkModeToggleProps) {
 
   const handleSwitchToggle = (e: ChangeEvent<HTMLInputElement>) => {
     const enabled = e.target.checked;
-    writeStoredValue("codeDarkMode", enabled);
-    writeStoredValue("isDarkMode", enabled);
     setCodeDark(enabled);
     setDarkMode(enabled);
   };
 
   const handleCodeDarkToggle = (enabled: boolean) => {
-    writeStoredValue("codeDarkMode", enabled);
     setCodeDark(enabled);
   };
 

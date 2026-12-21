@@ -3,8 +3,8 @@ import Drawer from "@mui/material/Drawer";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useStableViewportHeight } from "../../hooks/useStableViewportHeight";
 import {
-  resolveSidebarOpen,
   useWorkspaceRhinoState,
+  useWorkspaceRhinoValue,
 } from "../../store/workspaceStore";
 import { SidebarContent } from "./SidebarContent";
 
@@ -12,15 +12,16 @@ import { SidebarContent } from "./SidebarContent";
 function Sidebar() {
   const isCompact = useIsMobile();
   const stableViewportHeight = useStableViewportHeight(isCompact);
-  const [sidebarOpen, setSidebarOpen] = useWorkspaceRhinoState("sidebarOpen");
-  const effectiveOpen = resolveSidebarOpen(sidebarOpen, isCompact);
+  const desktopSidebarOpen = useWorkspaceRhinoValue("desktopSidebarOpen");
+  const [mobileDrawerOpen, setMobileDrawerOpen] =
+    useWorkspaceRhinoState("mobileDrawerOpen");
 
   if (isCompact) {
     return (
       <Drawer
         anchor="left"
-        open={effectiveOpen}
-        onClose={() => setSidebarOpen(false)}
+        open={mobileDrawerOpen}
+        onClose={() => setMobileDrawerOpen(false)}
         slotProps={{
           paper: {
             sx: {
@@ -38,7 +39,7 @@ function Sidebar() {
         <SidebarContent
           showDrawerHeader={true}
           stableViewportHeight={stableViewportHeight}
-          onRequestClose={() => setSidebarOpen(false)}
+          onRequestClose={() => setMobileDrawerOpen(false)}
         />
       </Drawer>
     );
@@ -46,10 +47,10 @@ function Sidebar() {
 
   return (
     <DockedAside
-      isOpen={effectiveOpen}
+      isOpen={desktopSidebarOpen}
       aria-label="Workspace sidebar"
-      aria-hidden={!effectiveOpen}
-      inert={!effectiveOpen}
+      aria-hidden={!desktopSidebarOpen}
+      inert={!desktopSidebarOpen}
     >
       <DockedInner>
         <SidebarContent showDrawerHeader={false} />

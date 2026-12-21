@@ -1,3 +1,5 @@
+import Prism from "prismjs";
+import "./prism-imports";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { downloadFile } from "./downloadFile";
 import { buildExportHtml, sanitizeMarkdownToHtml } from "./markdown";
@@ -53,5 +55,62 @@ describe("markdown utilities and download helper", () => {
 
     vi.advanceTimersByTime(1);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:mock-url");
+  });
+
+  it("registers and tokenizes popular Prism language grammars including tsx and dependent languages", () => {
+    const requiredLanguages = [
+      "tsx",
+      "typescript",
+      "jsx",
+      "json5",
+      "less",
+      "handlebars",
+      "rust",
+      "zig",
+      "ruby",
+      "php",
+      "scala",
+      "groovy",
+      "objectivec",
+      "elixir",
+      "erlang",
+      "haskell",
+      "clojure",
+      "lua",
+      "r",
+      "solidity",
+      "wasm",
+      "yaml",
+      "toml",
+      "ini",
+      "properties",
+      "ignore",
+      "docker",
+      "diff",
+      "powershell",
+      "batch",
+      "makefile",
+      "nginx",
+      "hcl",
+      "http",
+      "regex",
+      "csv",
+      "protobuf",
+      "shell-session",
+      "latex",
+      "mermaid",
+    ];
+
+    for (const lang of requiredLanguages) {
+      expect(Prism.languages[lang], `missing Prism grammar: ${lang}`).toBeDefined();
+    }
+
+    const highlightedTsx = Prism.highlight(
+      'const App: React.FC = () => <button onClick={() => {}}>Hi</button>;',
+      Prism.languages.tsx,
+      "tsx"
+    );
+    expect(highlightedTsx).toContain('class="token tag"');
+    expect(highlightedTsx).toContain('class="token keyword"');
   });
 });

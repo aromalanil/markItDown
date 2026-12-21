@@ -101,9 +101,36 @@ describe("App", () => {
 
     await user.click(toggleBtn);
     expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+    expect(JSON.parse(localStorage.getItem("markitdown:sidebar")!)).toBe(false);
 
     await user.click(toggleBtn);
     expect(toggleBtn).toHaveAttribute("aria-expanded", "true");
+    expect(JSON.parse(localStorage.getItem("markitdown:sidebar")!)).toBe(true);
+  });
+
+  it("hydrates persisted desktop sidebar state and keeps mobile drawer state separate", async () => {
+    localStorage.setItem("markitdown:sidebar", JSON.stringify(false));
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
+    expect(
+      screen.getByRole("button", { name: /toggle workspace sidebar/i })
+    ).toHaveAttribute("aria-expanded", "false");
+    unmount();
+
+    mockViewport(true);
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
+    render(<App />);
+
+    await user.click(
+      screen.getByRole("button", { name: /toggle workspace sidebar/i })
+    );
+    expect(await screen.findByText(/^files$/i)).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("markitdown:sidebar")!)).toBe(false);
   });
 
   it("supports creating, renaming, switching, and deleting .md files with Undo", async () => {
@@ -287,6 +314,7 @@ describe("App", () => {
     expect(
       document.querySelector('meta[name="theme-color"]')?.getAttribute("content")
     ).toBe("#9c27b0");
+    expect(JSON.parse(localStorage.getItem("theme")!).name).toBe("Purple");
 
     const darkModeSwitch = screen.getByRole("switch", { name: /^dark mode$/i });
     await user.click(darkModeSwitch);
@@ -298,6 +326,8 @@ describe("App", () => {
     expect(
       document.getElementById("code-stylesheet")?.getAttribute("href")
     ).toBe("/styles/dark.css");
+    expect(JSON.parse(localStorage.getItem("isDarkMode")!)).toBe(true);
+    expect(JSON.parse(localStorage.getItem("codeDarkMode")!)).toBe(true);
 
     const codeDarkSwitch = screen.getByRole("switch", {
       name: /code dark mode/i,
@@ -306,6 +336,8 @@ describe("App", () => {
     expect(
       document.getElementById("code-stylesheet")?.getAttribute("href")
     ).toBe("/styles/light.css");
+    expect(JSON.parse(localStorage.getItem("codeDarkMode")!)).toBe(false);
+    expect(JSON.parse(localStorage.getItem("isDarkMode")!)).toBe(true);
   });
 
   it("falls back to default theme when localStorage theme is invalid", () => {
