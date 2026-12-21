@@ -1,10 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useIsMobile } from "./useIsMobile";
 import {
-  readStoredSidebarOpen,
-  resolveSidebarOpen,
+  useSetWorkspaceRhinoState,
   useWorkspaceRhinoState,
-  writeStoredSidebarOpen,
 } from "../store/workspaceStore";
 import { type WorkspaceState } from "../utils/workspace";
 import {
@@ -18,9 +16,8 @@ export const WORKSPACE_SAVE_DEBOUNCE_MS = 300;
 export function useWorkspaceSync(): void {
   const isCompact = useIsMobile();
   const [workspace, setWorkspace] = useWorkspaceRhinoState("workspace");
-  const [sidebarOpen, setSidebarOpen] = useWorkspaceRhinoState("sidebarOpen");
+  const setMobileDrawerOpen = useSetWorkspaceRhinoState("mobileDrawerOpen");
   const hydratedRef = useRef(false);
-  const previousCompactRef = useRef(isCompact);
   const latestWorkspaceRef = useRef<WorkspaceState>(workspace);
   const hasDirtyChangeRef = useRef(false);
   const saveTimerRef = useRef<number | null>(null);
@@ -102,18 +99,10 @@ export function useWorkspaceSync(): void {
   }, []);
 
   useEffect(() => {
-    if (previousCompactRef.current === isCompact) {
-      return;
+    if (isCompact) {
+      setMobileDrawerOpen(false);
     }
-    previousCompactRef.current = isCompact;
-    setSidebarOpen(isCompact ? false : readStoredSidebarOpen());
-  }, [isCompact, setSidebarOpen]);
-
-  useEffect(() => {
-    if (!isCompact && sidebarOpen !== null) {
-      writeStoredSidebarOpen(resolveSidebarOpen(sidebarOpen, false));
-    }
-  }, [isCompact, sidebarOpen]);
+  }, [isCompact, setMobileDrawerOpen]);
 
   useEffect(() => {
     if (typeof navigator !== "undefined" && navigator.storage?.persist) {

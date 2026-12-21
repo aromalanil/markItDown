@@ -1,11 +1,9 @@
 import { useEffect } from "react";
-import themeData, { type Theme } from "../data/theme";
+import { type Theme } from "../data/theme";
 import {
-  isBoolean,
   isValidTheme,
-  readStoredValue,
   resolveThemePreset,
-  useThemeRhinoState,
+  useThemeRhinoValue,
 } from "../store/themeStore";
 
 const applyThemeVariables = (theme: Theme, isDarkMode: boolean): void => {
@@ -33,19 +31,11 @@ const applyThemeVariables = (theme: Theme, isDarkMode: boolean): void => {
     ?.setAttribute("content", resolved.primaryColor);
 };
 
-/** Hydrates react-rhino theme state from localStorage and syncs DOM/CSS variables. */
+/** Syncs DOM classes, CSS variables, and code stylesheet with react-rhino's persisted theme state. */
 export function useThemeSync(): void {
-  const [activeTheme, setActiveTheme] = useThemeRhinoState("activeTheme");
-  const [isDarkMode, setDarkMode] = useThemeRhinoState("isDarkMode");
-  const [isCodeDark, setCodeDark] = useThemeRhinoState("isCodeDark");
-
-  useEffect(() => {
-    setActiveTheme(
-      resolveThemePreset(readStoredValue("theme", themeData[0], isValidTheme))
-    );
-    setDarkMode(readStoredValue("isDarkMode", false, isBoolean));
-    setCodeDark(readStoredValue("codeDarkMode", false, isBoolean));
-  }, [setActiveTheme, setDarkMode, setCodeDark]);
+  const activeTheme = useThemeRhinoValue("activeTheme");
+  const isDarkMode = useThemeRhinoValue("isDarkMode");
+  const isCodeDark = useThemeRhinoValue("isCodeDark");
 
   useEffect(() => {
     document.body.classList.toggle("dark", isDarkMode);

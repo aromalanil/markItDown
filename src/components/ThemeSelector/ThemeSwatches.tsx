@@ -4,7 +4,6 @@ import tickIcon from "../../icons/tick.svg";
 import {
   resolveThemePreset,
   useThemeRhinoState,
-  writeStoredValue,
 } from "../../store/themeStore";
 
 /** Accent color swatch grid shared by desktop popover and navigation drawer. */
@@ -12,9 +11,7 @@ function ThemeSwatches() {
   const [activeTheme, setActiveTheme] = useThemeRhinoState("activeTheme");
 
   const handleSelectTheme = (theme: Theme) => {
-    const resolved = resolveThemePreset(theme);
-    writeStoredValue("theme", resolved);
-    setActiveTheme(resolved);
+    setActiveTheme(resolveThemePreset(theme));
   };
 
   return (

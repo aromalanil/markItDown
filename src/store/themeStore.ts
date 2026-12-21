@@ -19,38 +19,31 @@ export const resolveThemePreset = (theme: Theme): Theme => {
   return preset ?? theme;
 };
 
-export const readStoredValue = <T,>(
-  key: string,
-  fallback: T,
-  validate: (value: unknown) => value is T
-): T => {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) {
-      return fallback;
-    }
-    const parsed: unknown = JSON.parse(raw);
-    return validate(parsed) ? parsed : fallback;
-  } catch {
-    return fallback;
-  }
-};
-
-export const writeStoredValue = <T,>(key: string, value: T): void => {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.error(error);
-  }
-};
-
 export const {
   RhinoProvider: ThemeRhinoProvider,
   useRhinoState: useThemeRhinoState,
   useRhinoValue: useThemeRhinoValue,
   useSetRhinoState: useSetThemeRhinoState,
-} = createRhinoStore({
-  activeTheme: themeData[0] as Theme,
-  isDarkMode: false,
-  isCodeDark: false,
-});
+} = createRhinoStore(
+  {
+    activeTheme: themeData[0] as Theme,
+    isDarkMode: false,
+    isCodeDark: false,
+  },
+  {
+    persist: {
+      activeTheme: {
+        key: "theme",
+        validate: isValidTheme,
+        normalize: (value) => resolveThemePreset(value as Theme),
+      },
+      isDarkMode: {
+        validate: isBoolean,
+      },
+      isCodeDark: {
+        key: "codeDarkMode",
+        validate: isBoolean,
+      },
+    },
+  }
+);
