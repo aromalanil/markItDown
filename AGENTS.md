@@ -28,6 +28,7 @@ Run all checks after code changes:
 - **Theme & Dark Mode:**
   - `src/hooks/useThemeSync.ts` applies `src/data/theme.ts` presets on `document.body.style`, toggles `body.dark` (`"isDarkMode"`), swaps `<link id="code-stylesheet">` (`index.html`) between `/styles/light.css` and `/styles/dark.css` (`"codeDarkMode"`), and syncs `<meta name="theme-color">`.
 - **Markdown Pipeline:** `src/utils/markdown.ts` parses with `marked.parse(markdown, { async: false })`, sanitizes with `DOMPurify.sanitize` (enforcing `target="_blank" rel="noopener noreferrer"` on `http(s):` links), highlights code via `Prism.highlightAllUnder` + `src/utils/prism-imports.ts`, wraps standalone HTML exports, and exports blobs via `src/utils/downloadFile.ts`.
+- **Editor formatting:** Keep the formatting toolbar inside `MarkdownEdit` so both layouts share it. `formatMarkdown.ts` edits the textarea selection, then `MarkdownEdit` sends the result through the same `changeContent` callback as typing.
 
 ## Styling Conventions
 

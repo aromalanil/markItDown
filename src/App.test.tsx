@@ -255,6 +255,63 @@ describe("App", () => {
     expect(headerCells[2]).toHaveAttribute("align", "right");
   });
 
+  it("formats selected text in the editor and preview, then toggles it off", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const editor = screen.getByRole<HTMLTextAreaElement>("textbox", {
+      name: /markdown editor/i,
+    });
+    fireEvent.change(editor, { target: { value: "Hello world!" } });
+    editor.focus();
+    editor.setSelectionRange(6, 11);
+    const bold = screen.getByRole("button", { name: "Bold" });
+
+    await user.click(bold);
+    expect(editor).toHaveValue("Hello **world**!");
+    expect(document.querySelector("#preview strong")).toHaveTextContent("world");
+    expect(editor).toHaveFocus();
+    expect([editor.selectionStart, editor.selectionEnd]).toEqual([8, 13]);
+
+    await user.click(bold);
+    expect(editor).toHaveValue("Hello world!");
+    expect([editor.selectionStart, editor.selectionEnd]).toEqual([6, 11]);
+    expect(document.querySelector("#preview strong")).toBeNull();
+  });
+
+  it("lets keyboard users apply formatting at the caret and type over the placeholder", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const editor = screen.getByRole("textbox", { name: /markdown editor/i });
+    fireEvent.change(editor, { target: { value: "" } });
+    editor.focus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole("button", { name: "Bold" })).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Italic" })).toHaveFocus();
+    await user.keyboard("{Enter}draft");
+    expect(editor).toHaveValue("*draft*");
+    expect(document.querySelector("#preview em")).toHaveTextContent("draft");
+  });
+
+  it("formats lines in the compact Markdown tab and hides formatting in Preview", async () => {
+    mockViewport(true);
+    const user = userEvent.setup();
+    render(<App />);
+    const editor = screen.getByRole<HTMLTextAreaElement>("textbox", {
+      name: /markdown editor/i,
+    });
+    fireEvent.change(editor, { target: { value: "one\ntwo\nthree" } });
+    editor.setSelectionRange(0, 8);
+    await user.click(screen.getByRole("button", { name: "Bulleted list" }));
+    expect(editor).toHaveValue("- one\n- two\nthree");
+    await user.click(screen.getByRole("tab", { name: "Preview" }));
+    expect(screen.queryByRole("toolbar", { name: "Markdown formatting" })).toBeNull();
+    expect(document.querySelectorAll("#preview li")).toHaveLength(2);
+    await user.click(screen.getByRole("tab", { name: "Markdown" }));
+    expect(screen.getByRole("toolbar", { name: "Markdown formatting" })).toBeVisible();
+    expect(editor).toHaveValue("- one\n- two\nthree");
+  });
+
   it("clears editor, restores focus on Clear click, supports Undo, and disables copy when empty", async () => {
     const user = userEvent.setup();
     render(<App />);

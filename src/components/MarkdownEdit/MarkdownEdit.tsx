@@ -3,6 +3,8 @@ import styled from "@emotion/styled";
 import { LuCopy, LuDownload, LuTrash2 } from "react-icons/lu";
 import { PaneActionButton, PaneContainer, PaneHeader } from "../common/PaneHeader";
 import { Toast } from "../common/Toast";
+import { FormattingToolbar } from "./FormattingToolbar";
+import { formatMarkdown, type MarkdownFormat } from "./formatMarkdown";
 
 export interface MarkdownEditActionHandlers {
   hasContent: boolean;
@@ -80,6 +82,14 @@ function MarkdownEdit({
     changeContent(event.target.value);
   };
 
+  const handleFormat = (format: MarkdownFormat) => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus({ preventScroll: true });
+    formatMarkdown(editor, format);
+    changeContent(editor.value);
+  };
+
   return (
     <PaneContainer>
       {!hideHeader && (
@@ -93,6 +103,7 @@ function MarkdownEdit({
         </PaneHeader>
       )}
 
+      <FormattingToolbar onFormat={handleFormat} />
       <EditorTextarea
         value={content}
         onChange={handleEditorChange}
