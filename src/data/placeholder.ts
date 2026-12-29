@@ -18,6 +18,7 @@ Everything auto-saves locally on your device and works **offline**—in your bro
 | :--- | :---: | ---: |
 | **Files & Folders** | Sidebar | Multi-doc notes, drag & drop, \`.md\` import |
 | **Themes & Dark Mode** | Sidebar → Theme | 7 color palettes + separate Dark Code toggle |
+| **Formatting** | Above the editor | Select text to style it or turn lines into a list |
 | **Copy & Clear** | Editor toolbar | One-tap copy, or clear safely with Undo |
 | **Export \`.md\` / \`.html\`** | Pane toolbars | Download raw Markdown or standalone HTML |
 

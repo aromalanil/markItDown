@@ -36,6 +36,7 @@ Most Markdown tools force a trade-off: heavy desktop/vault setups when you just 
 - **Multi-file workspace in IndexedDB:** Create, rename, duplicate, drag-and-drop, and nest `.md` files and folders locally with `300ms` debounced persistence (`localStorage` fallback) and `pagehide` flush.
 - **Sanitized live HTML preview:** Parses Markdown synchronously via `marked`, strips unsafe markup with `DOMPurify` (enforcing `target="_blank" rel="noopener noreferrer"` on external links), and highlights fenced code blocks with `PrismJS`.
 - **Developer-friendly ergonomics:** Resizable split-pane workspace on desktop, tabbed `Markdown` / `Preview` view on mobile (`< 900px`), fullscreen reader mode, and undoable delete/clear actions.
+- **Markdown formatting toolbar:** Select text to apply bold, italic, strikethrough, inline code, or a link. Apply a heading, quote, or bulleted list to the current line or selected lines. Use `Shift+Tab` from the editor, arrow keys to choose a tool, and `Enter` to apply it.
 - **Clean import & export:** Import `.md`, `.markdown`, or `.txt` files, copy raw Markdown in one click, or export `.md` and standalone UTF-8 `.html` documents.
 - **Themeable UI & code blocks:** 7 built-in color palettes (*Indigo, Teal, Dessert, Purple, Orange, GitHub, Green*) plus independent **Dark Mode** and **Code Dark Mode** toggles.
 
